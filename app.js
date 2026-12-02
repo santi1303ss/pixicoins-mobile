@@ -1695,6 +1695,17 @@ function render() {
         ${menuRow('activity', ICONS.calendar, 'My bookings', 'Upcoming sessions and your history')}
         ${menuRow('help', ICONS.users, 'Help and support', 'We are here to help')}
       </div>
+      ${
+        state.confirmLogout
+          ? `<div class="surface-card" style="gap:10px;border-color:var(--color-error);" role="alertdialog" aria-label="Confirm log out">
+               <p class="t-sm-strong" style="color:var(--color-error);">Log out of PixiCoins?</p>
+               <div class="choice-grid">
+                 <button type="button" class="btn btn-outline btn-compact" data-action="cancel-logout">Stay signed in</button>
+                 <button type="button" class="btn btn-primary btn-compact" style="background:var(--color-error);" data-action="confirm-logout">Yes, log out</button>
+               </div>
+             </div>`
+          : `<button type="button" class="btn btn-danger-outline" data-action="logout">Log out</button>`
+      }
     `;
   } else if (s === 'help') {
     html = `
