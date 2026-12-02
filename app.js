@@ -1834,7 +1834,7 @@ function render() {
       </div>
       <button type="button" class="list-row list-row-accent" data-go="rewards">
         <div>
-          <p class="t-body-strong t-accent">Campus Rewards (Extra)</p>
+          <p class="t-body-strong t-accent">Campus Rewards</p>
           <p class="t-sm">Optional extra campus benefits</p>
         </div>
         <span class="t-accent" aria-hidden="true">›</span>
@@ -1898,7 +1898,7 @@ function render() {
       </button>
       <button type="button" class="list-row list-row-accent" data-go="rewards">
         <div>
-          <p class="t-body-strong t-accent">Rewards (Extra)</p>
+          <p class="t-body-strong t-accent">Campus Rewards</p>
           <p class="t-sm">Optional campus benefits with PixiCoins</p>
         </div>
         <span class="t-accent" aria-hidden="true">›</span>
