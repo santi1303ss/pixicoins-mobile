@@ -64,7 +64,7 @@ function renderPasswordInput(id, placeholder, autocomplete, describedBy = '') {
     </div>`;
 }
 
-const PERSIST_KEYS = ['screen', 'theme', 'user', 'services', 'bookings', 'chatByBooking', 'myServices', 'incomingRequests', 'providingSessions', 'reputationReviews', 'savedServiceIds', 'selectedServiceId', 'selectedBookingId'];
+const PERSIST_KEYS = ['screen', 'theme', 'lang', 'user', 'services', 'bookings', 'chatByBooking', 'myServices', 'incomingRequests', 'providingSessions', 'reputationReviews', 'savedServiceIds', 'selectedServiceId', 'selectedBookingId'];
 
 function saveState() {
   try {
@@ -103,6 +103,7 @@ const state = {
   screen: 'start',
   history: [],
   theme: 'light',
+  lang: 'en',
   onboardingStep: 1,
   showTerms: false,
   confirmLogout: false,
@@ -1922,6 +1923,13 @@ function render() {
     const skills = state.user.shareSkillOptions;
     html = `
       ${renderTopHeader('Preferences', 'settings')}
+      <div class="field-group" style="gap:10px;">
+        <h3 class="t-body-strong" id="lang-label">App language</h3>
+        <div class="segmented" role="group" aria-labelledby="lang-label">
+          <button type="button" class="segmented-btn" lang="en" aria-pressed="${state.lang !== 'es'}" data-set-lang="en"><span class="notranslate">English</span></button>
+          <button type="button" class="segmented-btn" lang="es" aria-pressed="${state.lang === 'es'}" data-set-lang="es"><span class="notranslate">Español</span></button>
+        </div>
+      </div>
       <h2 class="t-h1">Edit your recommendations</h2>
       <div class="field-group" style="gap:10px;">
         <h3 class="t-body-strong">Categories you want to learn</h3>
@@ -2044,6 +2052,13 @@ function getFocusDescriptor(el) {
 }
 
 function bindScreenEvents() {
+  rootEl.querySelectorAll('[data-set-lang]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state.lang = el.getAttribute('data-set-lang');
+      render();
+      showToast(state.lang === 'es' ? 'Idioma: español' : 'Language: English');
+    });
+  });
   rootEl.querySelectorAll('[data-go]').forEach((el) => {
     el.addEventListener('click', () => navigate(el.getAttribute('data-go')));
   });
