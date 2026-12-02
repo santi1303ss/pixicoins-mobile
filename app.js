@@ -91,11 +91,11 @@ function getInitialCreateForm() {
     title: '',
     description: '',
     format: 'Virtual',
-    location: 'Campus library · Study room 2',
-    days: ['Tue', 'Thu'],
+    location: '',
+    days: [],
     availableSlotOptions: ['10:00–11:00', '14:00–15:00', '16:00–17:00', '18:00–19:00'],
-    slots: ['16:00–17:00'],
-    customStartTime: '09:00',
+    slots: [],
+    customStartTime: '',
   };
 }
 
@@ -717,7 +717,7 @@ function render() {
       <form id="login-form" class="field-group" style="gap:16px;" novalidate>
         <div class="field-group">
           <label class="field-label" for="login-email">Email</label>
-          <input class="field-input" id="login-email" type="email" autocomplete="email" placeholder="your.name@university.edu" value="${escapeHtml(state.user.email)}" required />
+          <input class="field-input" id="login-email" type="email" autocomplete="email" placeholder="your.name@university.edu" required />
         </div>
         <div class="field-group">
           <label class="field-label" for="login-pass">Password</label>
@@ -1509,7 +1509,7 @@ function render() {
           ${
             isVirtual
               ? `<p class="t-sm">Video call within the app</p>`
-              : `<input class="field-input" id="create-location" type="text" value="${escapeHtml(state.createForm.location)}" aria-label="Campus meeting location" />`
+              : `<input class="field-input" id="create-location" type="text" placeholder="e.g. Campus library · Study room 2" value="${escapeHtml(state.createForm.location)}" aria-label="Campus meeting location" />`
           }
         </div>
         <div class="surface-card" style="gap:12px;">
@@ -2643,7 +2643,11 @@ function bindScreenEvents() {
   const addCustomSlotBtn = rootEl.querySelector('[data-action="add-custom-slot"]');
   if (addCustomSlotBtn) {
     addCustomSlotBtn.addEventListener('click', () => {
-      const timeVal = (document.getElementById('custom-start-time')?.value || state.createForm.customStartTime || '09:00').trim();
+      const timeVal = (document.getElementById('custom-start-time')?.value || '').trim();
+      if (!timeVal) {
+        showToast('Choose a start time first');
+        return;
+      }
       const [hhStr, mmStr] = timeVal.split(':');
       const hh = Number(hhStr);
       const mm = Number(mmStr || 0);
@@ -2729,6 +2733,7 @@ function bindScreenEvents() {
         clearFieldError(inp);
         if (inp.id === 'create-title') state.createForm.title = inp.value;
         if (inp.id === 'create-desc') state.createForm.description = inp.value;
+        if (inp.id === 'create-location') state.createForm.location = inp.value;
       });
     });
     createForm.addEventListener('submit', (e) => {
@@ -2742,6 +2747,10 @@ function bindScreenEvents() {
         return;
       }
       if (locEl && locEl.value.trim()) state.createForm.location = locEl.value.trim();
+      if (!state.createForm.days.length || !state.createForm.slots.length) {
+        showToast('Pick at least one day and one time slot');
+        return;
+      }
 
       if (state.editingMyServiceId) {
         const btn = document.getElementById('publish-btn');
