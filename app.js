@@ -4,6 +4,83 @@
    ========================================================================== */
 
 const PIXICOINS_PER_HOUR = 8;
+const WELCOME_BONUS = 20;
+const STORAGE_KEY = 'pixicoins:v2';
+const LEARN_OPTIONS = ['Tutoring', 'Design', 'Coding', 'Campus carpool', 'Baking', 'Languages'];
+const SHARE_OPTIONS = ['Tutoring', 'Baking', 'Design', 'Coding', 'Campus carpool', 'Languages'];
+
+const svgIcon = (body, size = 20) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  clock: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  search: svgIcon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>', 18),
+  users: svgIcon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  gift: svgIcon('<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>', 14),
+  sliders: svgIcon('<line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>', 18),
+  chevronDown: svgIcon('<path d="M6 9l6 6 6-6"/>', 16),
+  calendar: svgIcon('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>'),
+  video: svgIcon('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'),
+  pin: svgIcon('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  shield: svgIcon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', 18),
+  settings: svgIcon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.82-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.17-2.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+  star: svgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+  eye: svgIcon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),
+  eyeOff: svgIcon('<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'),
+  starFilled: '<svg class="rating-star" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon fill="currentColor" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  comment: svgIcon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', 14),
+};
+
+function getInitials(name) {
+  const first = String(name || '').trim().split(/\s+/)[0] || '';
+  return first ? first.slice(0, 2).toUpperCase() : '?';
+}
+
+function firstName() {
+  return String(state.user.name || '').trim().split(/\s+/)[0] || 'there';
+}
+
+function nameFromEmail(email) {
+  return String(email || '')
+    .split('@')[0]
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+function renderRating(value, count) {
+  if (value === null || value === undefined) return '<span class="t-sm-strong t-accent">New</span>';
+  const v = Number(value).toFixed(1);
+  const label = `Rated ${v} out of 5${count ? ` from ${count} reviews` : ''}`;
+  return `<span class="rating" role="img" aria-label="${label}">${ICONS.starFilled}<span class="rating-value">${v}</span>${
+    count ? `<span class="rating-count">${ICONS.comment}${count}</span>` : ''
+  }</span>`;
+}
+
+function renderPasswordInput(id, placeholder, autocomplete, describedBy = '') {
+  return `<div class="pw-field">
+      <input class="field-input" id="${id}" type="password" autocomplete="${autocomplete}" placeholder="${placeholder}"${describedBy ? ` aria-describedby="${describedBy}"` : ''} required />
+      <button type="button" class="pw-toggle" data-toggle-password="${id}" aria-label="Show password" aria-pressed="false">${ICONS.eye}</button>
+    </div>`;
+}
+
+const PERSIST_KEYS = ['screen', 'theme', 'user', 'services', 'bookings', 'chatByBooking', 'myServices', 'incomingRequests', 'providingSessions', 'reputationReviews', 'savedServiceIds', 'selectedServiceId', 'selectedBookingId'];
+
+function saveState() {
+  try {
+    const data = {};
+    PERSIST_KEYS.forEach((k) => (data[k] = state[k]));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (_) {}
+}
+
+function loadState() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (data) PERSIST_KEYS.forEach((k) => { if (data[k] !== undefined) state[k] = data[k]; });
+  } catch (_) {}
+  document.documentElement.setAttribute('data-theme', state.theme);
+}
 
 function getInitialCreateForm() {
   return {
@@ -30,13 +107,13 @@ const state = {
   showTerms: false,
   confirmLogout: false,
   user: {
-    name: 'Camila Torres',
-    email: 'camila@university.edu',
-    program: 'Computer Science · 3rd year',
-    balance: 16,
-    learnTopics: ['Tutoring', 'Design', 'Coding'],
-    shareSkillOptions: ['Tutoring', 'Baking', 'Design', 'Coding'],
-    shareSkills: ['Baking'],
+    name: '',
+    email: '',
+    program: '',
+    balance: WELCOME_BONUS,
+    learnTopics: [],
+    shareSkillOptions: SHARE_OPTIONS.slice(),
+    shareSkills: [],
   },
   searchQuery: '',
   activeCategory: 'All',
@@ -49,7 +126,10 @@ const state = {
   bookingSlotExpanded: false,
   selectedBookingId: 'bk-1',
   activityFilter: 'All',
-  selectedProviderName: 'Sofía Martínez',
+  selectedProviderName: 'Andrés Martínez',
+  showAllCategories: false,
+  bookingFormat: null,
+  savedServiceIds: [],
   editingMyServiceId: null,
   confirmDeleteId: null,
   ratingStars: 0,
@@ -63,10 +143,10 @@ const state = {
       subject: 'Mathematics',
       format: 'Virtual',
       location: 'Video call inside the app',
-      provider: 'Sofía Martínez',
-      initials: 'SM',
+      provider: 'Andrés Martínez',
+      initials: 'AN',
       avatarColor: '#145AF2',
-      rating: 5,
+      rating: 4.9,
       reviews: 24,
       description: 'Review limits, derivatives, and integrals with exercises adapted to your level. Bring your notes and questions.',
       slots: ['Tue 17 Nov · 16:00', 'Thu 19 Nov · 18:00'],
@@ -83,7 +163,7 @@ const state = {
       provider: 'Lucía Fernández',
       initials: 'LF',
       avatarColor: '#0A43C2',
-      rating: 4,
+      rating: 4.6,
       reviews: 18,
       description: 'Organize your presentation and improve its visual hierarchy. We will polish your slides to communicate clearly.',
       slots: ['Tue 17 Nov · 16:00', 'Fri 20 Nov · 15:00'],
@@ -100,7 +180,7 @@ const state = {
       provider: 'Daniel Ríos',
       initials: 'DR',
       avatarColor: '#16181D',
-      rating: 5,
+      rating: 4.8,
       reviews: 31,
       description: 'Practice variables, loops, and functions in Python. Ask questions and build a small program step by step.',
       slots: ['Tue 17 Nov · 16:00', 'Wed 18 Nov · 17:00'],
@@ -117,7 +197,7 @@ const state = {
       provider: 'Valentina Díaz',
       initials: 'VD',
       avatarColor: '#996600',
-      rating: 5,
+      rating: 4.9,
       reviews: 12,
       description: 'Learn basic baking techniques in a hands-on campus session. Includes basic ingredients and tools.',
       slots: ['Tue 17 Nov · 16:00', 'Thu 19 Nov · 14:00'],
@@ -134,7 +214,7 @@ const state = {
       provider: 'Mateo Silva',
       initials: 'MS',
       avatarColor: '#0A43C2',
-      rating: 5,
+      rating: 4.7,
       reviews: 15,
       description: 'Shared morning ride to the engineering campus with pickup near the central metro station.',
       slots: ['Mon 16 Nov · 08:00', 'Wed 18 Nov · 08:00'],
@@ -147,7 +227,7 @@ const state = {
       id: 'bk-1',
       serviceId: 'calculus',
       title: 'Calculus I tutoring',
-      provider: 'Sofía Martínez',
+      provider: 'Andrés Martínez',
       format: 'Virtual',
       slot: 'Tue 17 Nov · 16:00–17:00',
       location: 'Video call inside the app',
@@ -191,11 +271,11 @@ const state = {
   ],
   chatByBooking: {
     'bk-1': [
-      { from: 'me', text: 'Hi Sofía, can you help me with my integration questions during our session?' },
-      { from: 'them', text: 'Of course, Camila! Feel free to send your exercises ahead of time. See you at 16:00.' },
+      { from: 'me', text: 'Hi Andrés, can you help me with my integration questions during our session?' },
+      { from: 'them', text: 'Of course! Feel free to send your exercises ahead of time. See you at 16:00.' },
     ],
     'bk-2': [
-      { from: 'them', text: 'Hi Camila! Everything is ready in Building B kitchen for Thursday.' },
+      { from: 'them', text: 'Hi! Everything is ready in Building B kitchen for Thursday.' },
     ],
     'bk-3': [
       { from: 'me', text: 'Thanks for the slide deck feedback, Lucía!' },
@@ -274,24 +354,7 @@ function navigate(screen, options = {}) {
     state.history.push(state.screen);
   }
   state.screen = screen;
-  document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+  render();
   window.scrollTo(0, 0);
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
@@ -306,24 +369,7 @@ function goBack(fallback = 'services') {
 function toggleTheme() {
   state.theme = state.theme === 'light' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', state.theme);
-  document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+  render();
 }
 
 document.querySelectorAll('[data-nav]').forEach((btn) => {
@@ -334,7 +380,6 @@ document.querySelectorAll('[data-nav]').forEach((btn) => {
 });
 
 const PROVIDER_AVATARS = {
-  'Camila Torres': 'assets/avatar-camila.jpg',
   'Sofía Martínez': 'assets/avatar-sofia.jpg',
   'Lucía Fernández': 'assets/avatar-lucia.jpg',
   'Daniel Ríos': 'assets/avatar-daniel.jpg',
@@ -531,28 +576,24 @@ function renderServiceGridCards(filtered) {
     .map(
       (svc) => `
       <article class="service-card">
-        ${renderServiceMedia(svc.imageDataUrl, svc.visualType, svc.title, 128)}
+        ${renderServiceMedia(svc.imageDataUrl, svc.visualType, svc.title, 140)}
         <div class="service-card-body">
-          <div class="service-card-top">
-            <div>
-              <p class="t-sm-strong t-accent">${escapeHtml(svc.subject)} · ${escapeHtml(svc.format)}</p>
-              <h2 class="t-body-strong" style="margin-top:2px;">
-                <button type="button" class="card-trigger" data-open-service="${svc.id}">${escapeHtml(svc.title)}</button>
-              </h2>
+          <p class="eyebrow eyebrow-accent">${escapeHtml(svc.subject)} · ${escapeHtml(svc.format)}${state.savedServiceIds.includes(svc.id) ? ' · Saved' : ''}</p>
+          <h2 class="t-body-strong service-card-title">
+            <button type="button" class="card-trigger" data-open-service="${svc.id}">${escapeHtml(svc.title)}</button>
+          </h2>
+          <div class="service-card-foot">
+            <div class="provider-row">
+              ${renderAvatar(svc.provider, getInitials(svc.provider), svc.avatarColor)}
+              <div>
+                <p class="t-sm-strong">${escapeHtml(svc.provider)}</p>
+                ${renderRating(svc.rating, svc.reviews)}
+              </div>
             </div>
             <div class="service-meta-right">
-              <p class="t-body-strong">8 PC</p>
-              <p class="t-sm">60 min</p>
+              <p class="price">8 PC</p>
+              <p class="t-sm">per session</p>
             </div>
-          </div>
-          <div class="provider-row">
-            ${renderAvatar(svc.provider, svc.initials, svc.avatarColor)}
-            <span class="t-sm-strong">${escapeHtml(svc.provider)}</span>
-            ${
-              svc.rating !== null
-                ? `<span class="t-sm t-rating">★ ${Math.round(svc.rating)}</span><span class="t-sm">(${svc.reviews})</span>`
-                : `<span class="t-sm-strong t-accent">New</span>`
-            }
           </div>
         </div>
       </article>`
@@ -642,16 +683,17 @@ function render() {
 
   if (s === 'start') {
     html = `
-      <div class="brand-row">
+      <div class="auth-brand">
         <div class="brand-lockup">
           <span class="brand-mark" aria-hidden="true">P</span>
           <span class="brand-name">PixiCoins</span>
         </div>
+        <p class="eyebrow">Campus timebank · 1 hour = 8 PixiCoins</p>
       </div>
       ${renderStartHeroVisual()}
-      <div class="field-group" style="gap:12px;">
+      <div class="field-group" style="gap:10px;">
         <h1 class="t-display">Exchange skills with your campus community</h1>
-        <p class="t-body" style="color:var(--color-text-secondary);">Offer what you know and request help from verified students. Every 1 hour of service equals 8 PixiCoins.</p>
+        <p class="t-body t-muted">Offer what you know and request help from verified students.</p>
       </div>
       <div class="btn-stack">
         <button type="button" class="btn btn-primary" data-go="signup">Create an account</button>
@@ -661,141 +703,134 @@ function render() {
     `;
   } else if (s === 'login') {
     html = `
-      ${renderTopHeader('Log in', 'start')}
-      <div class="field-group">
+      <button type="button" class="auth-brand" data-go="start" aria-label="Back to start">
+        <span class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span class="brand-name">PixiCoins</span>
+        </span>
+        <span class="eyebrow">Your skills have value</span>
+      </button>
+      <div class="field-group" style="gap:6px;">
         <h1 class="t-h1">Welcome back</h1>
-        <p class="t-body" style="color:var(--color-text-secondary);">Log in to your university account to continue.</p>
+        <p class="t-body t-muted">Log in to your account to continue.</p>
       </div>
       <form id="login-form" class="field-group" style="gap:16px;" novalidate>
         <div class="field-group">
-          <label class="field-label" for="login-email">University email</label>
-          <input class="field-input" id="login-email" type="email" value="${escapeHtml(state.user.email)}" required />
+          <label class="field-label" for="login-email">Email</label>
+          <input class="field-input" id="login-email" type="email" autocomplete="email" placeholder="your.name@university.edu" value="${escapeHtml(state.user.email)}" required />
         </div>
         <div class="field-group">
           <label class="field-label" for="login-pass">Password</label>
-          <input class="field-input" id="login-pass" type="password" placeholder="Enter your password" required />
+          ${renderPasswordInput('login-pass', 'Enter your password', 'current-password')}
+          <button type="button" class="text-link forgot-link" data-action="forgot-password">Forgot your password?</button>
         </div>
-        <div class="btn-stack">
-          <button type="submit" class="btn btn-primary">Log in</button>
-          <button type="button" class="btn btn-ghost" data-go="signup">New to PixiCoins? Create an account</button>
-        </div>
+        <button type="submit" class="btn btn-primary">Log in</button>
+        <p class="t-sm auth-switch">No account yet? <button type="button" class="text-link" data-go="signup">Create an account</button></p>
       </form>
     `;
   } else if (s === 'signup') {
     html = `
-      ${renderTopHeader('Create an account', 'start')}
-      <div class="field-group">
-        <h1 class="t-h1">Your community awaits</h1>
-        <p class="t-body" style="color:var(--color-text-secondary);">Create your account to start exchanging skills on campus.</p>
+      <div class="auth-brand">
+        <h1 class="t-h1">Create an account</h1>
+        <p class="eyebrow">Your skills have value</p>
+      </div>
+      <div class="field-group" style="gap:6px;">
+        <h2 class="t-h2">Your community awaits.</h2>
+        <p class="t-body t-muted">Create your account and set your preferences.</p>
       </div>
       <form id="signup-form" class="field-group" style="gap:14px;" novalidate>
         <div class="field-group">
           <label class="field-label" for="signup-name">Full name</label>
-          <input class="field-input" id="signup-name" type="text" value="${escapeHtml(state.user.name)}" required />
+          <input class="field-input" id="signup-name" type="text" autocomplete="name" placeholder="What is your name?" required />
         </div>
         <div class="field-group">
-          <label class="field-label" for="signup-email">University email</label>
-          <input class="field-input" id="signup-email" type="email" value="${escapeHtml(state.user.email)}" required />
+          <label class="field-label" for="signup-email">Email</label>
+          <input class="field-input" id="signup-email" type="email" autocomplete="email" placeholder="your.name@university.edu" required />
         </div>
         <div class="field-group">
           <label class="field-label" for="signup-pass">Password</label>
-          <input class="field-input" id="signup-pass" type="password" placeholder="Create a secure password" required />
+          ${renderPasswordInput('signup-pass', 'Create a secure password', 'new-password', 'pw-rules')}
+          <ul class="pw-rules" id="pw-rules">
+            <li data-rule="length">At least 8 characters</li>
+            <li data-rule="letter">One letter</li>
+            <li data-rule="number">One number</li>
+          </ul>
         </div>
-        <div class="btn-stack">
-          <button type="submit" class="btn btn-primary">Create an account</button>
-          <p class="t-sm" style="text-align:center;">
-            By creating an account, you accept the
-            <button type="button" class="link-action t-sm-strong t-accent" data-action="toggle-terms" aria-expanded="${state.showTerms}">Terms of Use</button>.
-          </p>
-          ${
-            state.showTerms
-              ? `<div class="surface-card" role="region" aria-label="Terms of Use" style="gap:6px;">
-                   <p class="t-sm-strong">Campus Timebank Terms</p>
-                   <p class="t-sm">Every 1 hour of peer service equals 8 PixiCoins. Accounts are verified with @university.edu and ratings are submitted only by the student receiving the service.</p>
-                 </div>`
-              : ''
-          }
-          <button type="button" class="btn btn-ghost" data-go="login">Already have an account? Log in</button>
+        <button type="submit" class="btn btn-primary">Create an account</button>
+        <p class="t-sm">By creating an account, you accept the <button type="button" class="text-link" data-action="toggle-terms" aria-expanded="false" aria-controls="terms-card">terms of use</button>.</p>
+        <div class="surface-card" id="terms-card" role="region" aria-label="Terms of use" hidden>
+          <p class="t-sm-strong">Campus timebank terms</p>
+          <p class="t-sm">Every 1 hour of peer service equals 8 PixiCoins. Accounts are verified with @university.edu and ratings are submitted only by the student receiving the service.</p>
         </div>
+        <p class="t-sm auth-switch">Already have an account? <button type="button" class="text-link" data-go="login">Log in</button></p>
       </form>
     `;
   } else if (s === 'onboarding') {
-    const topics = ['Tutoring', 'Design', 'Coding', 'Campus carpool'];
-    const skills = ['Tutoring', 'Baking', 'Design', 'Coding'];
-    const obStep = state.onboardingStep || 1;
+    const tile = (t, list, attr) => {
+      const active = list.includes(t);
+      return `<button type="button" class="choice-tile" ${attr}="${escapeHtml(t)}" aria-pressed="${active}"><span>${escapeHtml(t)}</span><span aria-hidden="true">${active ? '✓' : ''}</span></button>`;
+    };
     html = `
-      ${renderTopHeader(obStep === 1 ? 'Personalize (1/2)' : 'Personalize (2/2)', 'signup')}
-      <div class="field-group" style="gap:6px;">
-        <p class="t-sm-strong t-accent">Step ${obStep} of 2</p>
-        <h1 class="t-h1">${obStep === 1 ? 'Topics you want to learn' : 'Skills you can share'}</h1>
-        <p class="t-body" style="color:var(--color-text-secondary);">${
-          obStep === 1
-            ? 'Pick areas where you might need help this semester.'
-            : 'Pick skills you can offer to earn PixiCoins.'
-        }</p>
+      <div class="auth-brand">
+        <h1 class="t-h1">Your preferences</h1>
+        <p class="eyebrow">Initial setup · only when you sign up</p>
       </div>
-      ${
-        obStep === 1
-          ? `<div class="choice-grid">
-               ${topics
-                 .map((t) => {
-                   const active = state.user.learnTopics.includes(t);
-                   return `<button type="button" class="choice-tile" data-toggle-learn="${escapeHtml(t)}" aria-pressed="${active}"><span>${escapeHtml(t)}</span><span>${active ? '✓' : ''}</span></button>`;
-                 })
-                 .join('')}
-             </div>
-             <div class="btn-stack">
-               <button type="button" class="btn btn-primary" data-action="onboarding-next">Next: Skills to share</button>
-             </div>`
-          : `<div class="choice-grid">
-               ${skills
-                 .map((t) => {
-                   const active = state.user.shareSkills.includes(t);
-                   return `<button type="button" class="choice-tile" data-toggle-share="${escapeHtml(t)}" aria-pressed="${active}"><span>${escapeHtml(t)}</span><span>${active ? '✓' : ''}</span></button>`;
-                 })
-                 .join('')}
-             </div>
-             <div class="surface-card">
-               <p class="t-sm-strong">PixiCoins work for all campus services</p>
-               <p class="t-sm">1 hour = 8 PixiCoins. Request or offer any service anytime.</p>
-             </div>
-             <div class="btn-stack">
-               <button type="button" class="btn btn-primary" data-go="welcome">Save and continue</button>
-               <button type="button" class="btn btn-outline" data-action="onboarding-prev">Back</button>
-             </div>`
-      }
+      <h2 class="t-h2">First, make it yours</h2>
+      <div class="field-group" style="gap:10px;">
+        <p class="t-body-strong">Which categories interest you to learn?</p>
+        <div class="choice-grid">${LEARN_OPTIONS.map((t) => tile(t, state.user.learnTopics, 'data-toggle-learn')).join('')}</div>
+      </div>
+      <div class="field-group" style="gap:10px;">
+        <p class="t-body-strong">What skills can you share with campus?</p>
+        <div class="choice-grid">${SHARE_OPTIONS.map((t) => tile(t, state.user.shareSkills, 'data-toggle-share')).join('')}</div>
+      </div>
+      <div class="accent-card">
+        <p class="t-sm-strong t-accent">PixiCoins work for all campus services</p>
+        <p class="t-sm">Request or offer anytime — update preferences later in My profile.</p>
+      </div>
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" data-go="welcome">Save and continue</button>
+        <button type="button" class="btn btn-ghost" data-go="welcome">Skip for now</button>
+      </div>
     `;
   } else if (s === 'welcome') {
+    const howRow = (icon, title, sub) => `
+      <div class="how-row">
+        <span class="profile-icon-badge" aria-hidden="true">${icon}</span>
+        <div><p class="t-body-strong">${title}</p><p class="t-sm">${sub}</p></div>
+      </div>`;
     html = `
       <div class="brand-row">
         <div>
-          <h1 class="t-h1">Hi, ${escapeHtml(state.user.name.split(' ')[0])}</h1>
-          <p class="t-body" style="color:var(--color-text-secondary);">Your account is ready</p>
+          <p class="eyebrow eyebrow-success">Onboarding complete</p>
+          <h1 class="t-h1">Welcome, ${escapeHtml(firstName())}</h1>
         </div>
-        ${renderAvatar(state.user.name, 'CT', 'var(--color-primary)', 'avatar-lg')}
+        ${renderAvatar(state.user.name, getInitials(state.user.name), 'var(--color-primary)', 'avatar-lg')}
       </div>
-      <div class="balance-hero">
-        <div>
-          <p class="balance-hero-sub">Your starting balance</p>
-          <p class="balance-hero-title">${state.user.balance} PixiCoins</p>
-          <p class="balance-hero-sub">Equal to ${Math.floor(state.user.balance / PIXICOINS_PER_HOUR)} hours of campus help</p>
+      <div class="hero-card">
+        <div class="hero-card-top">
+          <span class="hero-card-label">Your starting balance</span>
+          <span class="gift-badge">${ICONS.gift} Welcome gift</span>
         </div>
-        <span class="balance-hero-coin">PC</span>
+        <p class="hero-card-value"><strong>${state.user.balance}</strong> PixiCoins</p>
+        <p class="hero-card-sub">Use your +${WELCOME_BONUS} welcome credits to book any service right away.</p>
       </div>
-      <div class="accent-card">
-        <p class="t-body-strong">+16 welcome PixiCoins</p>
-        <p class="t-sm">Use your welcome credits to book any service, or offer your own skills anytime to earn more.</p>
-      </div>
-      <div class="surface-card">
-        <p class="t-body-strong">How PixiCoins work</p>
-        <p class="t-sm">1 hour = 8 PixiCoins across all services. Request tutoring, design, coding, or carpool. Offer your skills anytime in My services.</p>
+      <div class="field-group" style="gap:10px;">
+        <h2 class="t-h2">How PixiCoins work</h2>
+        ${howRow(ICONS.clock, '1 hour = 8 PixiCoins', 'Same fair time rate across all services')}
+        ${howRow(ICONS.search, 'Request help anytime', 'Tutoring, design, coding, baking or carpool')}
+        ${howRow(ICONS.users, 'Offer skills to earn more', 'Publish your own services in My services')}
       </div>
       <div class="btn-stack">
-        <button type="button" class="btn btn-primary" data-go="services">Explore campus services</button>
+        <button type="button" class="btn btn-primary" data-go="services">Claim &amp; go to Services →</button>
+        <p class="t-sm" style="text-align:center;">No fees · Update preferences anytime in My profile</p>
       </div>
     `;
   } else if (s === 'services') {
-    const categories = ['All', 'Tutoring', 'Design', 'Coding', 'Carpool', 'Practical'];
+    const primaryCategories = ['All', 'Tutoring', 'Design'];
+    const extraCategories = ['Coding', 'Carpool', 'Practical'];
+    const expanded = state.showAllCategories || extraCategories.includes(state.activeCategory);
+    const categories = expanded ? [...primaryCategories, ...extraCategories] : primaryCategories;
     const query = state.searchQuery.trim().toLowerCase();
     const filtered = getFilteredServices();
 
@@ -805,35 +840,34 @@ function render() {
     html = `
       <div class="brand-row">
         <div>
-          <h1 class="t-h1">Hi, ${escapeHtml(state.user.name.split(' ')[0])}</h1>
-          <p class="t-sm">Campus timebank · 1 hour = 8 PixiCoins</p>
+          <h1 class="t-h1">Hi, ${escapeHtml(firstName())}</h1>
+          <p class="t-sm">What will you learn today?</p>
         </div>
-        <button type="button" class="avatar avatar-lg" style="background:var(--color-primary);" data-go="profile" aria-label="Open profile">${renderAvatarContent(state.user.name, 'CT')}</button>
+        <button type="button" class="avatar avatar-lg" style="background:var(--color-primary);" data-go="profile" aria-label="Open profile">${renderAvatarContent(state.user.name, getInitials(state.user.name))}</button>
       </div>
-      <button type="button" class="balance-hero desktop-hide-balance" data-go="wallet" style="width:100%;text-align:left;">
-        <div>
-          <p class="balance-hero-sub" style="font-weight:600;">Your available balance</p>
-          <p class="balance-hero-title">${state.user.balance} PixiCoin${state.user.balance === 1 ? '' : 's'}</p>
-          <p class="balance-hero-sub">Invest in your knowledge.</p>
-        </div>
+      <button type="button" class="hero-card hero-card-row desktop-hide-balance" data-go="wallet">
+        <span class="hero-card-col">
+          <span class="hero-card-label">Your available balance</span>
+          <span class="hero-card-value"><strong>${state.user.balance}</strong> PixiCoin${state.user.balance === 1 ? '' : 's'}</span>
+          <span class="hero-card-sub">Invest in your knowledge.</span>
+        </span>
         <span class="balance-hero-coin" aria-hidden="true">PC</span>
       </button>
-      <div class="search-row">
-        <div class="search-box">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.35-4.35" />
-          </svg>
-          <input id="service-search" type="search" placeholder="Search skills or subjects" value="${escapeHtml(state.searchQuery)}" aria-label="Search campus services" />
-        </div>
-        <button type="button" class="search-filter-btn ${hasActiveFilters ? 'has-active' : ''}" data-action="toggle-filters" aria-expanded="${state.filtersOpen}" aria-label="Filter by rating, format or sort">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <line x1="7" y1="12" x2="17" y2="12" />
-            <line x1="10" y1="18" x2="14" y2="18" />
-          </svg>
-          ${hasActiveFilters ? '<span class="filter-dot" aria-hidden="true"></span>' : ''}
+      <div class="search-box search-box-lg">
+        ${ICONS.search}
+        <input id="service-search" type="search" placeholder="Search for tutoring, design, languages..." value="${escapeHtml(state.searchQuery)}" aria-label="Search campus services" />
+      </div>
+      <div class="chip-row" role="group" aria-label="Filter by category">
+        ${categories
+          .map((cat) => `<button type="button" class="chip" data-category="${cat}" aria-pressed="${state.activeCategory === cat}">${cat}</button>`)
+          .join('')}
+        <button type="button" class="chip" data-action="toggle-categories" aria-expanded="${expanded}">${expanded ? 'Less' : 'More'}</button>
+        <button type="button" class="chip chip-filters ${hasActiveFilters ? 'has-active' : ''}" data-action="toggle-filters" aria-expanded="${state.filtersOpen}">
+          ${ICONS.sliders}<span>Filters</span>${hasActiveFilters ? '<span class="filter-dot" aria-hidden="true"></span>' : ''}
         </button>
+      </div>
+      <div class="sort-row">
+        <button type="button" class="sort-pill" data-action="cycle-sort" aria-label="Change sort order">Sort by: ${state.sortBy === 'rating' ? 'Rating' : 'Featured'} ${ICONS.chevronDown}</button>
       </div>
       ${
         state.filtersOpen
@@ -882,14 +916,9 @@ function render() {
         </div>`
           : ''
       }
-      <div class="filter-row" role="group" aria-label="Filter by category">
-        ${categories
-          .map((cat) => `<button type="button" class="filter-tab" data-category="${cat}" aria-pressed="${state.activeCategory === cat}">${cat}</button>`)
-          .join('')}
-      </div>
       <div class="brand-row">
         <h2 class="t-h2">For you</h2>
-        ${hasAnyFilter ? '<button type="button" class="link-action t-sm-strong t-accent" data-action="reset-all-services">Reset all</button>' : ''}
+        ${hasAnyFilter ? '<button type="button" class="text-link" data-action="reset-all-services">View all</button>' : ''}
       </div>
       <p id="services-results-status" class="sr-only" aria-live="polite">${filtered.length} service${filtered.length === 1 ? '' : 's'} shown</p>
       <div id="services-grid-mount" class="services-grid">
@@ -900,129 +929,62 @@ function render() {
     const svc = state.services.find((x) => x.id === state.selectedServiceId) || state.services[0];
     const isOwnService = svc.provider === state.user.name;
     const hasSlots = Array.isArray(svc.slots) && svc.slots.length > 0;
-    const safeSlotIndex = hasSlots ? Math.min(state.selectedSlotIndex, svc.slots.length - 1) : 0;
-    const selectedSlotLabel = hasSlots ? svc.slots[safeSlotIndex] : 'No slots available';
-    const hasEnoughBalance = state.user.balance >= PIXICOINS_PER_HOUR;
-    const ratingDisplay = svc.rating !== null ? (Number.isInteger(svc.rating) ? svc.rating : svc.rating.toFixed(1)) : null;
     const serviceReviews = getServiceReviews(svc);
+    const bookBtn = (cls) => `<button type="button" class="btn btn-primary ${cls}" data-action="start-booking" ${hasSlots ? '' : 'disabled'}>Book session</button>`;
     html = `
       ${renderTopHeader('Service details', 'services')}
       <div class="detail-layout">
         <div class="detail-main">
-          <div class="field-group detail-hero-group" style="gap:16px;">
-            ${renderServiceMedia(svc.imageDataUrl, svc.visualType, `${svc.title} preview`, null, 'service-media-img--detail')}
-            <div>
-              <h1 class="t-h1">${escapeHtml(svc.title)}</h1>
-              <div class="brand-row" style="margin-top:6px;">
-                <p class="t-sm">${escapeHtml(svc.subject)} · ${escapeHtml(svc.format)} · 60 min</p>
-                <span class="t-body-strong t-accent">8 PixiCoins</span>
-              </div>
-              <p class="t-sm" style="margin-top:2px;">Exchange rule: 1 hour = 8 PixiCoins</p>
-            </div>
-            <button
-              type="button"
-              class="list-row"
-              data-open-provider="${escapeHtml(svc.provider)}"
-              aria-label="${escapeHtml(`View ${svc.provider} profile, verified university member${ratingDisplay !== null ? `, rated ${ratingDisplay} out of 5 from ${svc.reviews} reviews` : ', new listing'}`)}"
-            >
-              <div class="provider-row">
-                ${renderAvatar(svc.provider, svc.initials, svc.avatarColor, 'avatar-lg')}
-                <div>
-                  <p class="t-body-strong">${escapeHtml(svc.provider)}</p>
-                  <p class="t-sm t-accent">Verified @university.edu</p>
-                  ${
-                    ratingDisplay !== null
-                      ? `<p class="t-sm t-rating">★ ${ratingDisplay} (${svc.reviews} reviews)</p>`
-                      : `<p class="t-sm t-accent">New listing</p>`
-                  }
-                </div>
-              </div>
-              <span class="t-body-strong" aria-hidden="true">›</span>
+          <div class="field-group detail-hero-group" style="gap:12px;">
+            <p class="eyebrow eyebrow-accent">${escapeHtml(svc.subject)} / ${escapeHtml(svc.category)}</p>
+            <h1 class="t-h1">${escapeHtml(svc.title)}</h1>
+            <div class="price-row"><span class="price">8 PC</span><span class="t-sm">per session · 60 min</span></div>
+            <button type="button" class="provider-card" data-open-provider="${escapeHtml(svc.provider)}" aria-label="View ${escapeHtml(svc.provider)} profile">
+              ${renderAvatar(svc.provider, getInitials(svc.provider), svc.avatarColor, 'avatar-xl')}
+              <span class="provider-card-text">
+                <span class="t-body-strong">${escapeHtml(svc.provider)}</span>
+                <span class="t-sm t-success">Verified tutor</span>
+                ${renderRating(svc.rating, svc.reviews)}
+              </span>
+              <span class="chevron" aria-hidden="true">›</span>
             </button>
+            <div class="tag-row">
+              <span class="tag">60 minutes</span>
+              <span class="tag">${svc.format === 'Virtual' ? 'Virtual · Video call' : `In person · ${escapeHtml(svc.location)}`}</span>
+            </div>
           </div>
           <div class="field-group detail-about-group" style="gap:6px;">
             <h2 class="t-h2">About this service</h2>
-            <p class="t-body" style="color:var(--color-text-secondary);">${escapeHtml(svc.description)}</p>
+            <p class="t-body t-muted">${escapeHtml(svc.description)}</p>
           </div>
           <div class="field-group detail-reviews-group" style="gap:10px;">
-            <h2 class="t-h2">${
-              serviceReviews.length && svc.reviews > serviceReviews.length
-                ? `Recent reviews (${serviceReviews.length} of ${svc.reviews})`
-                : 'Recent reviews'
-            }</h2>
+            <h2 class="t-h2">Reviews</h2>
             ${
               serviceReviews.length
-                ? `<div class="detail-reviews-list">
-                    ${serviceReviews
-                      .map(
-                        (rev) => `
-                      <div class="surface-card" style="gap:6px;">
-                        <div class="brand-row">
-                          <span class="t-sm-strong">${escapeHtml(rev.author)}</span>
-                          <span class="t-sm t-rating">★ ${rev.stars}</span>
+                ? `<div class="detail-reviews-list">${serviceReviews
+                    .map((rev) => {
+                      const [author, program] = rev.author.split(' · ');
+                      return `
+                      <div class="review-card">
+                        <div class="provider-row">
+                          ${renderAvatar(author, getInitials(author), 'var(--color-primary)')}
+                          <div><p class="t-sm-strong">${escapeHtml(author)}</p>${program ? `<p class="t-sm">${escapeHtml(program)}</p>` : ''}</div>
                         </div>
-                        <p class="t-sm" style="color:var(--color-text-secondary);">${escapeHtml(rev.text)}</p>
-                      </div>`
-                      )
-                      .join('')}
-                  </div>`
-                : `<div class="surface-card">
-                    <p class="t-sm">New listing — no reviews yet. Only the student receiving a session can leave a rating.</p>
-                  </div>`
+                        ${renderRating(rev.stars)}
+                        <p class="t-body">“${escapeHtml(rev.text)}”</p>
+                      </div>`;
+                    })
+                    .join('')}</div>`
+                : `<div class="surface-card"><p class="t-sm">New listing — no reviews yet. Only the student receiving a session can leave a rating.</p></div>`
             }
           </div>
         </div>
         <aside class="detail-aside">
           ${
             isOwnService
-              ? `
-                <div class="accent-card">
-                  <p class="t-sm-strong">This is your active listing</p>
-                  <p class="t-sm">Other students can request your available slots for 8 PixiCoins per 60-minute session.</p>
-                </div>
-                <button type="button" class="btn btn-outline" data-go="my-services">Manage in My services</button>
-              `
-              : `
-                <div class="detail-balance-row">
-                  <span class="t-sm">Your balance</span>
-                  <span class="t-sm-strong ${hasEnoughBalance ? 't-accent' : 't-error'}">${state.user.balance} PixiCoins${hasEnoughBalance ? '' : ' · Need 8 PC'}</span>
-                </div>
-                <div class="field-group" style="gap:8px;">
-                  <h2 class="t-body-strong">Select available slot</h2>
-                  ${
-                    hasSlots
-                      ? `<div class="choice-grid" role="group" aria-label="Select available slot">
-                          ${svc.slots
-                            .map(
-                              (slot, idx) => `
-                            <button type="button" class="choice-tile" data-select-slot="${idx}" aria-pressed="${safeSlotIndex === idx}">
-                              <span>${escapeHtml(slot)}</span>
-                              <span data-slot-check aria-hidden="true">${safeSlotIndex === idx ? '✓' : ''}</span>
-                            </button>`
-                            )
-                            .join('')}
-                        </div>`
-                      : `<div class="surface-card">
-                          <p class="t-sm">No upcoming slots listed right now. Check back later.</p>
-                        </div>`
-                  }
-                </div>
-                <div class="accent-card">
-                  <p class="t-sm-strong">${svc.format === 'Virtual' ? 'How we meet' : 'Where we meet'}</p>
-                  <p class="t-sm">${escapeHtml(svc.location)}</p>
-                </div>
-                ${
-                  hasEnoughBalance
-                    ? `
-                      <button type="button" class="btn btn-primary detail-aside-cta" data-action="start-booking" ${hasSlots ? '' : 'disabled'}>Book session</button>
-                      <p class="t-sm detail-escrow-note">8 PC reserved on booking · transferred only after you confirm completion.</p>
-                    `
-                    : `
-                      <button type="button" class="btn btn-primary detail-aside-cta" data-go="create">Offer a service to earn</button>
-                      <p class="t-sm t-error detail-escrow-note">You need 8 PC to book this session (current balance: ${state.user.balance} PC).</p>
-                    `
-                }
-              `
+              ? `<div class="accent-card"><p class="t-sm-strong">This is your active listing</p><p class="t-sm">Other students can request your available slots.</p></div>
+                 <button type="button" class="btn btn-outline" data-go="my-services">Manage in My services</button>`
+              : `<div class="price-row desktop-only"><span class="price">8 PC</span><span class="t-sm">per session · 60 min</span></div>${bookBtn('detail-aside-cta')}`
           }
         </aside>
       </div>
@@ -1030,87 +992,69 @@ function render() {
         isOwnService
           ? ''
           : `<div class="detail-mobile-bar">
-              <div class="detail-mobile-bar-meta" aria-live="polite">
-                <span class="t-body-strong t-accent">8 PixiCoins · 60 min</span>
-                ${
-                  hasEnoughBalance
-                    ? `<span class="t-sm" data-mobile-slot-label>${escapeHtml(selectedSlotLabel)}</span>`
-                    : `<span class="t-sm t-error">Need 8 PC · Balance: ${state.user.balance} PC</span>`
-                }
-              </div>
-              ${
-                hasEnoughBalance
-                  ? `<button type="button" class="btn btn-primary" data-action="start-booking" ${hasSlots ? '' : 'disabled'}>Book session</button>`
-                  : `<button type="button" class="btn btn-primary" data-go="create">Offer a service</button>`
-              }
+              <div class="detail-mobile-bar-meta"><span class="price">8 PC</span><span class="t-sm">per session · 60 min</span></div>
+              ${bookBtn('')}
             </div>`
       }
     `;
   } else if (s === 'booking') {
     const svc = state.services.find((x) => x.id === state.selectedServiceId) || state.services[0];
     const selectedSlot = svc.slots[state.selectedSlotIndex] || svc.slots[0];
+    const format = state.bookingFormat || svc.format;
+    const location = format === svc.format ? svc.location : format === 'Virtual' ? 'Video call inside the app' : 'On campus · agree on the spot in chat';
     const remaining = state.user.balance - PIXICOINS_PER_HOUR;
     html = `
-      ${renderTopHeader('Confirm booking', 'detail')}
+      ${renderTopHeader('Booking', 'detail')}
       <div class="field-group" style="gap:4px;">
-        <h2 class="t-h1">Your booking</h2>
-        <p class="t-body" style="color:var(--color-text-secondary);">Review your session details before reserving 8 PixiCoins.</p>
+        <h1 class="t-h1">Confirm booking</h1>
+        <p class="t-sm">One step closer to learning something new.</p>
       </div>
       <div class="surface-card" style="gap:14px;">
         <div class="provider-row">
-          ${renderAvatar(svc.provider, svc.initials, svc.avatarColor)}
+          ${renderAvatar(svc.provider, getInitials(svc.provider), svc.avatarColor, 'avatar-lg')}
           <div>
             <p class="t-body-strong">${escapeHtml(svc.title)}</p>
-            <p class="t-sm">Offered by ${escapeHtml(svc.provider)} · Verified</p>
+            <p class="t-sm">with ${escapeHtml(svc.provider)}</p>
           </div>
         </div>
-        <hr style="border:none;border-top:1px solid var(--color-outline);margin:0;" />
-        <div class="field-group" style="gap:8px;">
-          <div class="brand-row">
-            <div>
-              <span class="field-label">Selected time (60 min)</span>
-              <p class="t-body-strong" style="margin-top:2px;">${escapeHtml(selectedSlot)}</p>
-            </div>
-            <button type="button" class="link-action t-sm-strong t-accent" data-action="toggle-booking-slot">${state.bookingSlotExpanded ? 'Done' : 'Change'}</button>
-          </div>
-          ${
-            state.bookingSlotExpanded
-              ? `<div class="choice-grid" role="group" aria-label="Change available date and time">
-                   ${svc.slots
-                     .map(
-                       (sl, idx) => `
-                     <button type="button" class="choice-tile" data-select-slot="${idx}" aria-pressed="${state.selectedSlotIndex === idx}">
-                       <span>${escapeHtml(sl)}</span>
-                       <span>${state.selectedSlotIndex === idx ? '✓' : ''}</span>
-                     </button>`
-                     )
-                     .join('')}
-                 </div>`
-              : ''
-          }
+        <hr class="divider" />
+        <div class="info-row">
+          <span class="info-icon">${ICONS.calendar}</span>
+          <span class="info-text"><span class="t-sm">Date and time</span><span class="t-body-strong">${escapeHtml(selectedSlot)}</span></span>
+          <button type="button" class="text-link" data-action="toggle-booking-slot" aria-expanded="${state.bookingSlotExpanded}">${state.bookingSlotExpanded ? 'Done' : 'Change'}</button>
         </div>
-        <div class="field-group" style="gap:4px;">
-          <span class="field-label">${svc.format === 'Virtual' ? 'Session format' : 'Campus location'}</span>
-          <p class="t-sm">${escapeHtml(svc.format)} · ${escapeHtml(svc.location)}</p>
+        ${
+          state.bookingSlotExpanded
+            ? `<div class="choice-grid" role="group" aria-label="Change date and time">
+                 ${svc.slots
+                   .map(
+                     (sl, idx) => `<button type="button" class="choice-tile" data-select-slot="${idx}" aria-pressed="${state.selectedSlotIndex === idx}"><span>${escapeHtml(sl)}</span><span data-slot-check aria-hidden="true">${state.selectedSlotIndex === idx ? '✓' : ''}</span></button>`
+                   )
+                   .join('')}
+               </div>`
+            : ''
+        }
+        <div class="info-row">
+          <span class="info-icon">${format === 'Virtual' ? ICONS.video : ICONS.pin}</span>
+          <span class="info-text"><span class="t-sm">Session format</span><span class="t-body-strong">${format === 'Virtual' ? 'Virtual · Video call' : `In person · ${escapeHtml(location)}`}</span></span>
         </div>
       </div>
+      <div class="segmented" role="group" aria-label="Session format">
+        <button type="button" class="segmented-btn" data-booking-format="Virtual" aria-pressed="${format === 'Virtual'}">Virtual</button>
+        <button type="button" class="segmented-btn" data-booking-format="In person" aria-pressed="${format === 'In person'}">In person</button>
+      </div>
       <div class="field-group" style="gap:10px;">
-        <h3 class="t-h2">Exchange summary</h3>
+        <h2 class="t-h2">Payment summary</h2>
         <div class="brand-row">
-          <span class="t-body" style="color:var(--color-text-secondary);">${escapeHtml(svc.category)} · 60 minutes</span>
-          <span class="t-body-strong">8 PixiCoins</span>
+          <span class="t-body t-muted">${escapeHtml(svc.category)} · 60 minutes</span>
+          <span class="t-body-strong">8 PC</span>
         </div>
-        <div class="accent-card">
-          <div class="brand-row">
-            <span class="t-sm t-accent">Current balance: ${state.user.balance} PC</span>
-            <span class="t-sm-strong t-accent">${remaining} PC remaining</span>
-          </div>
-        </div>
-        <p class="t-sm">8 PixiCoins are reserved now and transferred only after you confirm you received the service.</p>
+        <div class="balance-strip"><span>Current balance: ${state.user.balance} PC</span><span>${remaining} PC remaining</span></div>
+        <p class="note-row">${ICONS.shield}<span>Cancel free of charge up to 24 hours before your session. PixiCoins are transferred only after you confirm you received the service.</span></p>
       </div>
       <div class="bottom-cta-dock">
         <button type="button" class="btn btn-primary" data-action="confirm-booking">Confirm booking</button>
-        <button type="button" class="btn btn-outline" data-go="services">Keep exploring</button>
+        <p class="t-sm" style="text-align:center;">By confirming, you agree to the terms of service.</p>
       </div>
     `;
   } else if (s === 'booking-confirmed') {
@@ -1136,23 +1080,24 @@ function render() {
       </div>
     `;
   } else if (s === 'insufficient') {
+    const svc = state.services.find((x) => x.id === state.selectedServiceId) || state.services[0];
+    const saved = state.savedServiceIds.includes(svc.id);
+    const missing = Math.max(PIXICOINS_PER_HOUR - state.user.balance, 0);
     html = `
       ${renderTopHeader('Booking', 'detail')}
       <div class="field-group" style="gap:8px;">
-        <h2 class="t-h1">Not enough PixiCoins</h2>
-        <p class="t-body" style="color:var(--color-text-secondary);">Share a skill to earn PixiCoins, then come back to book this session.</p>
+        <h1 class="t-h1">Not enough PixiCoins</h1>
+        <p class="t-body t-muted">You need ${missing} more PixiCoin${missing === 1 ? '' : 's'} to book ${escapeHtml(svc.title)}.</p>
       </div>
-      <div class="surface-card">
-        <p class="t-body-strong">You need 8 PixiCoins</p>
-        <p class="t-sm">Your current balance is ${state.user.balance} PC. Offer a 1-hour service to your campus community to earn 8 PixiCoins.</p>
-      </div>
+      <div class="balance-strip balance-strip-warn"><span>Your balance: ${state.user.balance} PC</span><span>Needed: 8 PC</span></div>
       <div class="accent-card">
         <p class="t-sm-strong t-accent">No PixiCoins deducted</p>
-        <p class="t-sm">Your request was not sent. You can save this service or offer a skill right now.</p>
+        <p class="t-sm">Your request was not sent. Save this service for later, or offer a 1-hour skill to earn 8 PixiCoins.</p>
       </div>
       <div class="btn-stack">
         <button type="button" class="btn btn-primary" data-go="create">Offer a service</button>
-        <button type="button" class="btn btn-outline" data-go="services">Back to Services</button>
+        <button type="button" class="btn btn-outline" data-action="save-service" aria-pressed="${saved}">${saved ? 'Saved for later ✓' : 'Save for later'}</button>
+        <button type="button" class="btn btn-ghost" data-go="services">Back to Services</button>
       </div>
     `;
   } else if (s === 'activity') {
@@ -1264,7 +1209,7 @@ function render() {
   } else if (s === 'chat') {
     const bk = state.bookings.find((x) => x.id === state.selectedBookingId) || state.bookings[0];
     const messages = state.chatByBooking[bk.id] || [
-      { from: 'them', text: `Hi ${state.user.name.split(' ')[0]}! Looking forward to our ${bk.title} session.` },
+      { from: 'them', text: `Hi ${firstName()}! Looking forward to our ${bk.title} session.` },
     ];
     html = `
       ${renderTopHeader(bk.provider, 'activity')}
@@ -1321,7 +1266,7 @@ function render() {
                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
                  </span>
                </div>
-               <div class="video-pip" aria-hidden="true">${renderAvatarContent(state.user.name, 'CT')}</div>
+               <div class="video-pip" aria-hidden="true">${renderAvatarContent(state.user.name, getInitials(state.user.name))}</div>
              </div>`
           : `<div class="accent-card" style="padding:20px;">
                <h2 class="t-h2">Meet on campus</h2>
@@ -1641,7 +1586,7 @@ function render() {
           <p class="t-sm">${escapeHtml(locationSummary)}</p>
           <p class="t-sm">Available: ${escapeHtml(f.days.join(', '))} · ${escapeHtml(f.slots.join(', '))}</p>
           <div class="provider-row">
-            ${renderAvatar(state.user.name, 'CT', 'var(--color-primary)')}
+            ${renderAvatar(state.user.name, getInitials(state.user.name), 'var(--color-primary)')}
             <span class="t-sm-strong">${escapeHtml(state.user.name)}</span>
             <span class="t-sm t-accent">Verified</span>
           </div>
@@ -1713,12 +1658,21 @@ function render() {
       </div>
     `;
   } else if (s === 'profile') {
-    const avgRep = getAverageReputation();
+    const reviews = state.reputationReviews;
+    const avgRating = reviews.length ? (reviews.reduce((a, r) => a + r.stars, 0) / reviews.length).toFixed(1) : '–';
+    const menuRow = (go, icon, title, sub) => `
+      <button type="button" class="profile-menu-row" data-go="${go}">
+        <div class="profile-menu-left">
+          <span class="profile-icon-badge" aria-hidden="true">${icon}</span>
+          <div><p class="t-body-strong">${title}</p><p class="t-sm">${sub}</p></div>
+        </div>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>`;
     html = `
-      <h1 class="profile-header-title">Profile</h1>
+      <h1 class="profile-header-title">My profile</h1>
       <button type="button" class="profile-identity" data-go="profile-details" style="width:100%;" aria-label="View profile details">
-        <span class="profile-avatar-lg" aria-hidden="true">${renderAvatarContent(state.user.name, 'CT')}</span>
-        <p class="t-h2" style="font-weight:700;margin:0;">${escapeHtml(state.user.name)}</p>
+        <span class="profile-avatar-lg" aria-hidden="true">${renderAvatarContent(state.user.name, getInitials(state.user.name))}</span>
+        <p class="t-h2" style="font-weight:700;margin:0;">${escapeHtml(state.user.name || 'Your name')}</p>
         <p class="t-sm">${escapeHtml(state.user.email)}</p>
       </button>
       <div class="profile-stats-card">
@@ -1727,8 +1681,8 @@ function render() {
           <span class="t-sm">Sessions</span>
         </button>
         <button type="button" class="profile-stat-btn" data-go="reputation">
-          <span class="profile-stat-value">${avgRep}</span>
-          <span class="t-sm">Reputation</span>
+          <span class="profile-stat-value">${avgRating}</span>
+          <span class="t-sm">Rating</span>
         </button>
         <button type="button" class="profile-stat-btn" data-go="wallet">
           <span class="profile-stat-value is-accent">${state.user.balance}</span>
@@ -1736,68 +1690,10 @@ function render() {
         </button>
       </div>
       <div class="profile-menu-list">
-        <button type="button" class="profile-menu-row" data-go="reputation">
-          <div class="profile-menu-left">
-            <span class="profile-icon-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-            </span>
-            <div>
-              <p class="t-body-strong">My reputation</p>
-              <p class="t-sm">Ratings and reviews you received</p>
-            </div>
-          </div>
-          <span class="t-body" style="color:var(--color-text-secondary);" aria-hidden="true">›</span>
-        </button>
-        <button type="button" class="profile-menu-row" data-go="wallet">
-          <div class="profile-menu-left">
-            <span class="profile-icon-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2" />
-                <path d="M16 12h4" />
-                <circle cx="16" cy="12" r="1" />
-              </svg>
-            </span>
-            <div>
-              <p class="t-body-strong">PixiCoins Wallet</p>
-              <p class="t-sm">Balance &amp; exchange history · ${state.user.balance} PC</p>
-            </div>
-          </div>
-          <span class="t-body" style="color:var(--color-text-secondary);" aria-hidden="true">›</span>
-        </button>
-        <button type="button" class="profile-menu-row" data-go="settings">
-          <div class="profile-menu-left">
-            <span class="profile-icon-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-            </span>
-            <div>
-              <p class="t-body-strong">Preferences &amp; Appearance</p>
-              <p class="t-sm">Dark mode, skills and account</p>
-            </div>
-          </div>
-          <span class="t-body" style="color:var(--color-text-secondary);" aria-hidden="true">›</span>
-        </button>
-        <button type="button" class="profile-menu-row" data-go="help">
-          <div class="profile-menu-left">
-            <span class="profile-icon-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </span>
-            <div>
-              <p class="t-body-strong">Help and support</p>
-              <p class="t-sm">We are here to help</p>
-            </div>
-          </div>
-          <span class="t-body" style="color:var(--color-text-secondary);" aria-hidden="true">›</span>
-        </button>
+        ${menuRow('settings', ICONS.settings, 'Preferences', 'Appearance, skills and account')}
+        ${menuRow('reputation', ICONS.star, 'My reviews', 'Your ratings and reviews')}
+        ${menuRow('activity', ICONS.calendar, 'My bookings', 'Upcoming sessions and your history')}
+        ${menuRow('help', ICONS.users, 'Help and support', 'We are here to help')}
       </div>
     `;
   } else if (s === 'help') {
@@ -1942,7 +1838,7 @@ function render() {
       ${renderTopHeader('My reputation', 'profile')}
       <div class="balance-hero">
         <div>
-          <p class="balance-hero-sub">${escapeHtml(state.user.name.split(' ')[0])} · Your services</p>
+          <p class="balance-hero-sub">${escapeHtml(firstName())} · Your services</p>
           <p class="balance-hero-title">${avgRep} / 5</p>
           <p class="balance-hero-highlight">★ ${state.reputationReviews.length} ratings from people who booked</p>
         </div>
@@ -2011,7 +1907,7 @@ function render() {
       </div>
     `;
   } else if (s === 'preferences') {
-    const topics = ['Tutoring', 'Design', 'Coding', 'Campus carpool'];
+    const topics = LEARN_OPTIONS;
     const skills = state.user.shareSkillOptions;
     html = `
       ${renderTopHeader('Preferences', 'settings')}
@@ -2124,6 +2020,7 @@ function getFocusDescriptor(el) {
 
   rootEl.innerHTML = html;
   bindScreenEvents();
+  saveState();
 
   if (focusSelector) {
     const target = rootEl.querySelector(focusSelector);
@@ -2168,13 +2065,16 @@ function bindScreenEvents() {
         setFieldError('login-email', 'Enter a valid university email address.');
         firstInvalid = firstInvalid || emailEl;
       }
-      if (!pass || pass.length < 4) {
-        setFieldError('login-pass', 'Enter your password (at least 4 characters).');
+      if (!pass) {
+        setFieldError('login-pass', 'Enter your password.');
         firstInvalid = firstInvalid || passEl;
       }
       if (firstInvalid) {
         firstInvalid.focus();
         return;
+      }
+      if (!state.user.name || state.user.email.toLowerCase() !== email.toLowerCase()) {
+        state.user.name = nameFromEmail(email);
       }
       state.user.email = email;
       navigate('services');
@@ -2184,24 +2084,7 @@ function bindScreenEvents() {
   rootEl.querySelectorAll('[data-action="logout"]').forEach((el) => {
     el.addEventListener('click', () => {
       state.confirmLogout = true;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -2209,24 +2092,7 @@ render();
   if (cancelLogoutBtn) {
     cancelLogoutBtn.addEventListener('click', () => {
       state.confirmLogout = false;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
@@ -2235,32 +2101,17 @@ render();
     confirmLogoutBtn.addEventListener('click', () => {
       state.confirmLogout = false;
       state.history = [];
-      navigate('start', { replace: true });
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      window.location.reload();
     });
   }
 
   const toggleTermsBtn = rootEl.querySelector('[data-action="toggle-terms"]');
   if (toggleTermsBtn) {
     toggleTermsBtn.addEventListener('click', () => {
-      state.showTerms = !state.showTerms;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      const card = document.getElementById('terms-card');
+      if (card) card.hidden = !card.hidden;
+      toggleTermsBtn.setAttribute('aria-expanded', String(card ? !card.hidden : false));
     });
   }
 
@@ -2268,24 +2119,7 @@ render();
   if (obNextBtn) {
     obNextBtn.addEventListener('click', () => {
       state.onboardingStep = 2;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
@@ -2293,24 +2127,7 @@ render();
   if (obPrevBtn) {
     obPrevBtn.addEventListener('click', () => {
       state.onboardingStep = 1;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
@@ -2341,8 +2158,8 @@ render();
         setFieldError('signup-email', 'Enter a valid @university.edu email.');
         firstInvalid = firstInvalid || emailEl;
       }
-      if (!pass || pass.length < 6) {
-        setFieldError('signup-pass', 'Use at least 6 characters for your password.');
+      if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(pass)) {
+        setFieldError('signup-pass', 'Use at least 8 characters, including a letter and a number.');
         firstInvalid = firstInvalid || passEl;
       }
       if (firstInvalid) {
@@ -2361,24 +2178,7 @@ render();
       const idx = state.user.learnTopics.indexOf(val);
       if (idx >= 0) state.user.learnTopics.splice(idx, 1);
       else state.user.learnTopics.push(val);
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -2388,24 +2188,7 @@ render();
       const idx = state.user.shareSkills.indexOf(val);
       if (idx >= 0) state.user.shareSkills.splice(idx, 1);
       else state.user.shareSkills.push(val);
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -2436,51 +2219,16 @@ render();
   rootEl.querySelectorAll('[data-category]').forEach((el) => {
     el.addEventListener('click', () => {
       state.activeCategory = el.getAttribute('data-category');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
-  const toggleFiltersBtn = rootEl.querySelector('[data-action="toggle-filters"]');
-  if (toggleFiltersBtn) {
-    toggleFiltersBtn.addEventListener('click', () => {
+  rootEl.querySelectorAll('[data-action="toggle-filters"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
       state.filtersOpen = !state.filtersOpen;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
-  }
+  });
 
   const resetFiltersBtn = rootEl.querySelector('[data-action="reset-filters"]');
   if (resetFiltersBtn) {
@@ -2488,96 +2236,28 @@ render();
       state.minRating = 'all';
       state.formatFilter = 'All';
       state.sortBy = 'recommended';
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
   rootEl.querySelectorAll('[data-filter-rating]').forEach((el) => {
     el.addEventListener('click', () => {
       state.minRating = el.getAttribute('data-filter-rating');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
   rootEl.querySelectorAll('[data-filter-format]').forEach((el) => {
     el.addEventListener('click', () => {
       state.formatFilter = el.getAttribute('data-filter-format');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
   rootEl.querySelectorAll('[data-sort-by]').forEach((el) => {
     el.addEventListener('click', () => {
       state.sortBy = el.getAttribute('data-sort-by');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -2589,24 +2269,7 @@ render();
       state.minRating = 'all';
       state.formatFilter = 'All';
       state.sortBy = 'recommended';
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
@@ -2623,24 +2286,7 @@ render();
   if (toggleBookingSlotBtn) {
     toggleBookingSlotBtn.addEventListener('click', () => {
       state.bookingSlotExpanded = !state.bookingSlotExpanded;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
@@ -2675,6 +2321,8 @@ render();
       if (!svc || svc.provider === state.user.name || !svc.slots || svc.slots.length === 0) {
         return;
       }
+      state.bookingFormat = null;
+      state.bookingSlotExpanded = false;
       if (state.user.balance < PIXICOINS_PER_HOUR) {
         navigate('insufficient');
       } else {
@@ -2701,13 +2349,19 @@ render();
         serviceId: svc.id,
         title: svc.title,
         provider: svc.provider,
-        format: svc.format,
+        format: state.bookingFormat || svc.format,
         slot,
-        location: svc.location,
+        location:
+          !state.bookingFormat || state.bookingFormat === svc.format
+            ? svc.location
+            : state.bookingFormat === 'Virtual'
+            ? 'Video call inside the app'
+            : 'On campus · agree on the spot in chat',
         status: 'Confirmed',
         rated: false,
       });
       state.bookingSlotExpanded = false;
+      state.bookingFormat = null;
       state.selectedBookingId = newId;
       showToast('Booking confirmed · 8 PixiCoins reserved');
       navigate('booking-confirmed');
@@ -2717,48 +2371,14 @@ render();
   rootEl.querySelectorAll('[data-ask-cancel-booking]').forEach((el) => {
     el.addEventListener('click', () => {
       state.confirmCancelBookingId = el.getAttribute('data-ask-cancel-booking');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
   rootEl.querySelectorAll('[data-abort-cancel-booking]').forEach((el) => {
     el.addEventListener('click', () => {
       state.confirmCancelBookingId = null;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -2776,24 +2396,7 @@ render();
   rootEl.querySelectorAll('[data-activity-filter]').forEach((el) => {
     el.addEventListener('click', () => {
       state.activityFilter = el.getAttribute('data-activity-filter');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -2842,28 +2445,11 @@ render();
       const bk = state.bookings.find((x) => x.id === state.selectedBookingId) || state.bookings[0];
       if (!state.chatByBooking[state.selectedBookingId]) {
         state.chatByBooking[state.selectedBookingId] = [
-          { from: 'them', text: `Hi ${state.user.name.split(' ')[0]}! Looking forward to our ${bk.title} session.` },
+          { from: 'them', text: `Hi ${firstName()}! Looking forward to our ${bk.title} session.` },
         ];
       }
       state.chatByBooking[state.selectedBookingId].push({ from: 'me', text });
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
       document.getElementById('chat-input')?.focus();
     });
   }
@@ -2871,24 +2457,7 @@ render();
   rootEl.querySelectorAll('[data-star]').forEach((el) => {
     el.addEventListener('click', () => {
       state.ratingStars = Number(el.getAttribute('data-star'));
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -2957,72 +2526,21 @@ render();
       if (!ms) return;
       ms.status = ms.status === 'Active' ? 'Paused' : 'Active';
       showToast(ms.status === 'Active' ? 'Service resumed' : 'Service paused');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
   rootEl.querySelectorAll('[data-ask-delete]').forEach((el) => {
     el.addEventListener('click', () => {
       state.confirmDeleteId = el.getAttribute('data-ask-delete');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
   rootEl.querySelectorAll('[data-cancel-delete]').forEach((el) => {
     el.addEventListener('click', () => {
       state.confirmDeleteId = null;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -3036,24 +2554,7 @@ render();
       }
       state.confirmDeleteId = null;
       showToast('Service deleted');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -3075,24 +2576,7 @@ render();
       const reader = new FileReader();
       reader.onload = () => {
         state.createForm.imageDataUrl = String(reader.result || '');
-        document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+        render();
       };
       reader.onerror = () => {
         showToast('Could not read image file. Try another photo.');
@@ -3105,48 +2589,14 @@ render();
   if (removeImageBtn) {
     removeImageBtn.addEventListener('click', () => {
       state.createForm.imageDataUrl = '';
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
   rootEl.querySelectorAll('[data-create-category]').forEach((el) => {
     el.addEventListener('click', () => {
       state.createForm.category = el.getAttribute('data-create-category');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
       if (state.createForm.category === 'Other') {
         document.getElementById('create-custom-category')?.focus();
       }
@@ -3168,24 +2618,7 @@ render();
       if (idx >= 0) state.createForm.days.splice(idx, 1);
       else state.createForm.days.push(day);
       state.createForm.days.sort((a, b) => weekOrder.indexOf(a) - weekOrder.indexOf(b));
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -3196,24 +2629,7 @@ render();
       if (idx >= 0) state.createForm.slots.splice(idx, 1);
       else state.createForm.slots.push(sl);
       state.createForm.slots.sort();
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -3245,48 +2661,14 @@ render();
         state.createForm.slots.sort();
       }
       state.createForm.customStartTime = startLabel;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
   rootEl.querySelectorAll('[data-format]').forEach((el) => {
     el.addEventListener('click', () => {
       state.createForm.format = el.getAttribute('data-format');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -3326,24 +2708,7 @@ render();
         state.createForm.customCategory = customCatEl.value.trim();
       }
       state.createForm.step = 2;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
@@ -3353,24 +2718,7 @@ render();
       const locEl = document.getElementById('create-location');
       if (locEl && locEl.value.trim()) state.createForm.location = locEl.value.trim();
       state.createForm.step = 1;
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   }
 
@@ -3451,7 +2799,7 @@ render();
           format: f.format,
           location: f.format === 'Virtual' ? 'Video call inside the app' : f.location,
           provider: state.user.name,
-          initials: 'CT',
+          initials: getInitials(state.user.name),
           avatarColor: '#145AF2',
           rating: null,
           reviews: 0,
@@ -3503,24 +2851,7 @@ render();
       const req = state.incomingRequests.find((r) => r.id === el.getAttribute('data-decline-req'));
       if (req) req.declined = true;
       showToast('Request declined');
-      document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
-    render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
+      render();
     });
   });
 
@@ -3535,24 +2866,7 @@ render();
       state.user.shareSkills.push(val);
     }
     showToast(`Added "${val}"`);
-    document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.filtersOpen) {
-    state.filtersOpen = false;
     render();
-    rootEl.querySelector('[data-action="toggle-filters"]')?.focus();
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (!state.filtersOpen) return;
-  const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
-    state.filtersOpen = false;
-    render();
-  }
-});
-
-render();
   };
 
   const addSkillBtn = rootEl.querySelector('[data-action="add-custom-skill"]');
@@ -3588,6 +2902,78 @@ render();
     });
   }
 
+  rootEl.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(show));
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      btn.innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+    });
+  });
+
+  const signupPass = document.getElementById('signup-pass');
+  if (signupPass) {
+    signupPass.addEventListener('input', () => {
+      const v = signupPass.value;
+      const rules = { length: v.length >= 8, letter: /[A-Za-z]/.test(v), number: /\d/.test(v) };
+      rootEl.querySelectorAll('#pw-rules [data-rule]').forEach((li) => li.classList.toggle('is-met', rules[li.getAttribute('data-rule')]));
+    });
+  }
+
+  const forgotBtn = rootEl.querySelector('[data-action="forgot-password"]');
+  if (forgotBtn) {
+    forgotBtn.addEventListener('click', () => {
+      const emailEl = document.getElementById('login-email');
+      const email = emailEl.value.trim();
+      if (!isValidEmail(email)) {
+        setFieldError('login-email', 'Enter your email first so we can send you a reset link.');
+        emailEl.focus();
+        return;
+      }
+      showToast(`Reset link sent to ${email}`);
+    });
+  }
+
+  const toggleCategoriesBtn = rootEl.querySelector('[data-action="toggle-categories"]');
+  if (toggleCategoriesBtn) {
+    toggleCategoriesBtn.addEventListener('click', () => {
+      const expanded = toggleCategoriesBtn.getAttribute('aria-expanded') === 'true';
+      state.showAllCategories = !expanded;
+      if (expanded && !['All', 'Tutoring', 'Design'].includes(state.activeCategory)) state.activeCategory = 'All';
+      render();
+    });
+  }
+
+  const cycleSortBtn = rootEl.querySelector('[data-action="cycle-sort"]');
+  if (cycleSortBtn) {
+    cycleSortBtn.addEventListener('click', () => {
+      state.sortBy = state.sortBy === 'rating' ? 'recommended' : 'rating';
+      render();
+    });
+  }
+
+  rootEl.querySelectorAll('[data-booking-format]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.bookingFormat = btn.getAttribute('data-booking-format');
+      render();
+    });
+  });
+
+  const saveServiceBtn = rootEl.querySelector('[data-action="save-service"]');
+  if (saveServiceBtn) {
+    saveServiceBtn.addEventListener('click', () => {
+      const id = state.selectedServiceId;
+      const idx = state.savedServiceIds.indexOf(id);
+      if (idx >= 0) state.savedServiceIds.splice(idx, 1);
+      else state.savedServiceIds.push(id);
+      showToast(idx >= 0 ? 'Removed from saved' : 'Saved · you will find it in Services');
+      render();
+    });
+  }
+
   const savePrefBtn = rootEl.querySelector('[data-action="save-preferences"]');
   if (savePrefBtn) {
     savePrefBtn.addEventListener('click', () => {
@@ -3596,6 +2982,9 @@ render();
     });
   }
 }
+
+loadState();
+render();
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state.filtersOpen) {
@@ -3608,10 +2997,8 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => {
   if (!state.filtersOpen) return;
   const target = e.target;
-  if (target instanceof Element && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
+  if (target instanceof Element && target.isConnected && !target.closest('.fp-popover') && !target.closest('[data-action="toggle-filters"]')) {
     state.filtersOpen = false;
     render();
   }
 });
-
-render();
