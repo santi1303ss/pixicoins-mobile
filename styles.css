@@ -2626,3 +2626,11 @@ video {
   .profile-pane[data-tab="wallet"] .pane-body > *,
   .profile-pane[data-tab="rewards"] .pane-body > * { width: 100%; }
 }
+
+@media (min-width: 900px) {
+  .screen-root[data-screen="my-services"] { grid-template-columns: 248px minmax(0, 1fr) 320px; }
+  .screen-root[data-screen="my-services"] > .desk-filters { display: flex; flex-direction: column; gap: 12px; grid-column: 1; grid-row: 2; align-self: start; padding: 14px; border: 1px solid var(--color-outline); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
+  .screen-root[data-screen="my-services"] > .services-grid { grid-column: 2; }
+  .screen-root[data-screen="my-services"] > .desk-rail { grid-column: 3; align-self: start; }
+  .screen-root[data-screen="my-services"] .rail-item .choice-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+}

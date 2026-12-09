@@ -118,6 +118,7 @@ const state = {
     bio: '',
   },
   profileTab: null,
+  myServicesFilter: 'All',
   bioEditing: false,
   searchQuery: '',
   activeCategory: 'All',
@@ -1742,12 +1743,29 @@ function render() {
         </div>
         <button type="button" class="btn btn-primary btn-compact" data-action="new-service" style="width:auto;">+ New service</button>
       </div>
+      <section class="desk-filters" aria-label="Filter my services">
+        <div class="desk-filter-block">
+          <h3 class="desk-filter-title">Status</h3>
+          ${[['All', state.myServices.length], ['Active', state.myServices.filter((m) => m.status === 'Active').length], ['Paused', state.myServices.filter((m) => m.status !== 'Active').length]]
+            .map(([v, n]) => `<button type="button" class="desk-option" data-ms-filter="${v}" aria-pressed="${state.myServicesFilter === v}"><span>${v}</span><span class="desk-count">${n}</span></button>`)
+            .join('')}
+        </div>
+        <p class="t-sm">1 hour = 8 PixiCoins per session you give.</p>
+      </section>
       <aside class="desk-rail" aria-label="Requests">
-        <button type="button" class="rail-card rail-balance" data-go="requests">
-          <span class="rail-label">Incoming requests</span>
-          <span class="rail-balance-row"><span><strong>${pendingCount}</strong> pending</span><span aria-hidden="true">›</span></span>
-          <span class="t-sm">Accept requests and earn 8 PixiCoins per hour</span>
-        </button>
+        <div class="rail-card">
+          <h3 class="rail-title">Incoming requests (${pendingCount})</h3>
+          ${
+            pendingCount
+              ? state.incomingRequests
+                  .filter((r) => !r.accepted && !r.declined)
+                  .map(
+                    (r) => `<div class="rail-item"><p class="t-sm-strong">${escapeHtml(r.student)}</p><p class="t-sm">${escapeHtml(r.detail)}</p><div class="choice-grid"><button type="button" class="btn btn-primary btn-compact" data-accept-req="${r.id}">Accept</button><button type="button" class="btn btn-outline btn-compact" data-decline-req="${r.id}">Decline</button></div></div>`
+                  )
+                  .join('')
+              : '<p class="t-sm">All caught up. New requests will show here.</p>'
+          }
+        </div>
       </aside>
       <div class="brand-row mobile-greeting">
         <div>
@@ -1770,6 +1788,7 @@ function render() {
         ${
           state.myServices.length
             ? state.myServices
+                .filter((m) => state.myServicesFilter === 'All' || (state.myServicesFilter === 'Active') === (m.status === 'Active'))
                 .map(
                   (ms) => `
                 <div class="service-card">
@@ -2473,6 +2492,7 @@ function bindScreenEvents() {
   });
 
   const mobileTarget = { preferences: 'preferences', reviews: 'reputation', accessibility: 'settings', help: 'help' };
+  rootEl.querySelectorAll('[data-ms-filter]').forEach((el) => el.addEventListener('click', () => { state.myServicesFilter = el.getAttribute('data-ms-filter'); render(); }));
   rootEl.querySelector('[data-action="profile-back"]')?.addEventListener('click', () => { state.profileTab = null; render(); });
   rootEl.querySelectorAll('[data-profile-tab]').forEach((el) => {
     el.addEventListener('click', () => {
@@ -3344,7 +3364,8 @@ function bindScreenEvents() {
         }
       }
       showToast('Request accepted · Added to Activity');
-      navigate('accepted');
+      if (state.screen === 'my-services' && isDesktopView()) render();
+      else navigate('accepted');
     });
   });
 
