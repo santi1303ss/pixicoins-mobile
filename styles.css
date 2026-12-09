@@ -2569,3 +2569,9 @@ video {
 #bio-input:focus { background: transparent; box-shadow: none; border-bottom-color: var(--color-outline); }
 
 #bio-input:focus, #bio-input:focus-visible { outline: none !important; box-shadow: none !important; border-color: transparent !important; background: transparent; }
+
+.bio-wrap { display: flex; justify-content: center; }
+.bio-bubble { display: inline-block; max-width: 100%; min-width: 1ch; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-text); font-size: var(--text-sm); line-height: 20px; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; cursor: text; }
+.bio-bubble:not(:empty) { border-color: var(--color-outline); background: var(--color-surface); }
+.bio-bubble:empty::before { content: attr(data-placeholder); color: var(--color-text-secondary); }
+.bio-bubble:focus, .bio-bubble:focus-visible { outline: none; box-shadow: none; }

@@ -869,7 +869,7 @@ function countWords(text) {
 }
 
 function renderBioCard() {
-  return `<textarea class="profile-bio-input" id="bio-input" rows="1" aria-label="Biography" placeholder="Tell us something about you…">${escapeHtml((state.user.bio || '').trim())}</textarea>`;
+  return `<div class="bio-wrap"><div id="bio-edit" class="bio-bubble" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Biography" data-placeholder="Tell us something about you…">${escapeHtml((state.user.bio || '').trim())}</div></div>`;
 }
 
 function render() {
@@ -2420,7 +2420,32 @@ function bindScreenEvents() {
       render();
     });
   });
-  ['bio-input', 'onboarding-bio'].forEach((id) => {
+  const bioEdit = document.getElementById('bio-edit');
+  if (bioEdit) {
+    const clean = () => {
+      let v = bioEdit.innerText.replace(/\r/g, '');
+      const limited = limitWords(v.split('\n').slice(0, 3).join('\n'));
+      if (limited !== v) {
+        bioEdit.textContent = limited;
+        const r = document.createRange();
+        r.selectNodeContents(bioEdit);
+        r.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      if (!limited.trim()) bioEdit.textContent = '';
+      state.user.bio = limited.trim();
+    };
+    bioEdit.addEventListener('input', clean);
+    bioEdit.addEventListener('paste', (e) => {
+      e.preventDefault();
+      document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+    });
+    bioEdit.addEventListener('blur', () => { clean(); saveState(); });
+  }
+
+  ['onboarding-bio'].forEach((id) => {
     const bioInput = document.getElementById(id);
     if (!bioInput) return;
     const counter = document.getElementById('onboarding-bio-count');
