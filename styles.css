@@ -2363,3 +2363,11 @@ video {
   .detail-aside > p.desk-only.t-sm-strong { display: none; }
   .top-header { justify-content: flex-start; gap: 12px; }
 }
+
+@media (min-width: 900px) {
+  .screen-root[data-screen="booking"] { --w: 1040px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; row-gap: 16px; align-content: start; align-items: start; }
+  .screen-root[data-screen="booking"] > * { grid-column: 1; }
+  .screen-root[data-screen="booking"] > .top-header { grid-column: 1 / -1; }
+  .screen-root[data-screen="booking"] > .booking-pay { grid-column: 2; grid-row: 2 / span 3; padding: 20px; border: 1px solid var(--color-outline); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
+  .screen-root[data-screen="booking"] > .bottom-cta-dock { grid-column: 2; grid-row: 5; position: static; padding: 0; background: none; border: 0; box-shadow: none; }
+}

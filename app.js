@@ -1170,7 +1170,7 @@ function render() {
         <button type="button" class="segmented-btn" data-booking-format="Virtual" aria-pressed="${format === 'Virtual'}">Virtual</button>
         <button type="button" class="segmented-btn" data-booking-format="In person" aria-pressed="${format === 'In person'}">In person</button>
       </div>
-      <div class="field-group" style="gap:10px;">
+      <div class="field-group booking-pay" style="gap:10px;">
         <h2 class="t-h2">Payment summary</h2>
         <div class="brand-row">
           <span class="t-body t-muted">${escapeHtml(svc.category)} · 60 minutes</span>
