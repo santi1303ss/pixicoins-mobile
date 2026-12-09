@@ -2770,7 +2770,7 @@ video {
 
 /* Coin-priced amounts: number + coin */
 .pc { display: inline-flex; align-items: baseline; gap: 0.15em; line-height: 1; white-space: nowrap; }
-.coin-mini { width: 0.95em; height: 0.95em; flex: none; display: inline-block; position: relative; top: 0.18em; }
+.coin-mini { width: 0.95em; height: 0.95em; flex: none; display: inline-block; position: relative; top: 0.25em; }
 
 /* Fluid desktop: content stretches with the window; extra width becomes extra columns */
 @media (min-width: 900px) {
