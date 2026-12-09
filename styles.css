@@ -2621,3 +2621,8 @@ video {
   .profile-pane[data-tab="rewards"] .pane-body { display: flex; flex-direction: column; }
   .profile-pane[data-tab="wallet"] .balance-hero { flex: 0 0 auto; }
 }
+
+@media (min-width: 900px) {
+  .profile-pane[data-tab="wallet"] .pane-body > *,
+  .profile-pane[data-tab="rewards"] .pane-body > * { width: 100%; }
+}
