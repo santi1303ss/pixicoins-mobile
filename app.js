@@ -1162,9 +1162,6 @@ function render() {
           ${ICONS.sliders}<span>Filters</span>${hasActiveFilters ? '<span class="filter-dot" aria-hidden="true"></span>' : ''}
         </button>
       </div>
-      <div class="sort-row">
-        <button type="button" class="sort-pill" data-action="cycle-sort" aria-label="Change sort order">Sort by: ${state.sortBy === 'rating' ? 'Rating' : 'Featured'} ${ICONS.chevronDown}</button>
-      </div>
       ${
         state.filtersOpen
           ? `
