@@ -2771,3 +2771,24 @@ video {
 /* Coin-priced amounts: number + coin */
 .pc { display: inline-flex; align-items: baseline; gap: 0.15em; line-height: 1; white-space: nowrap; }
 .coin-mini { width: 0.95em; height: 0.95em; flex: none; display: inline-block; margin-bottom: -0.16em; }
+
+/* Fluid desktop: content stretches with the window; extra width becomes extra columns */
+@media (min-width: 900px) {
+  .screen-root[data-screen="services"],
+  .screen-root[data-screen="activity"],
+  .screen-root[data-screen="my-services"],
+  .screen-root[data-screen="profile"],
+  .screen-root[data-screen="detail"],
+  .screen-root[data-screen="chat"],
+  .screen-root[data-screen="create"],
+  .screen-root[data-screen="rate"] { --w: 99999px !important; }
+
+  .screen-root[data-screen="services"] > .services-grid { grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); }
+  .screen-root[data-screen="my-services"] > .services-grid { grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); }
+  .screen-root[data-screen="activity"] .activity-grid { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+  .screen-root[data-screen="profile"] > section.profile-pane.is-menu:last-child { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+@media (min-width: 900px) {
+  .screen-root[data-screen="detail"] > .detail-layout { grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 460px); }
+  .screen-root[data-screen="detail"] .detail-main > p { max-width: 80ch; }
+}
