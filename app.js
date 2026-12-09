@@ -356,7 +356,7 @@ function escapeHtml(str) {
 
 function navigate(screen, options = {}) {
   const paneFor = { reputation: 'reviews', settings: 'accessibility', preferences: 'preferences', help: 'help', wallet: 'wallet', rewards: 'rewards' };
-  if (paneFor[screen] && isDesktopView()) {
+  if (paneFor[screen]) {
     state.profileTab = paneFor[screen];
     screen = 'profile';
   } else if (screen === 'profile' && state.screen !== 'profile') {
@@ -2084,14 +2084,6 @@ function render() {
   } else if (s === 'profile') {
     const reviews = state.reputationReviews;
     const avgRating = reviews.length ? (reviews.reduce((a, r) => a + r.stars, 0) / reviews.length).toFixed(1) : '–';
-    const menuRow = (go, icon, title, sub) => `
-      <button type="button" class="profile-menu-row" data-profile-tab="${go}">
-        <div class="profile-menu-left">
-          <span class="profile-icon-badge" aria-hidden="true">${icon}</span>
-          <div><p class="t-body-strong">${title}</p><p class="t-sm">${sub}</p></div>
-        </div>
-        <span class="chevron" aria-hidden="true">›</span>
-      </button>`;
     html = `
       <div class="desk-head">
         <div>
@@ -2123,12 +2115,6 @@ function render() {
           <span class="profile-stat-value is-accent">${state.user.balance}</span>
           <span class="t-sm">PixiCoins</span>
         </button>
-      </div>
-      <div class="profile-menu-list">
-        ${menuRow('preferences', ICONS.settings, 'Preferences', 'Topics and skills you share')}
-        ${menuRow('reviews', ICONS.star, 'My reviews', 'Your ratings and reviews')}
-        ${menuRow('accessibility', ICONS.users, 'Accessibility', 'Language and appearance')}
-        ${menuRow('help', ICONS.users, 'Help and support', 'We are here to help')}
       </div>
       ${
         state.confirmLogout
@@ -2498,16 +2484,11 @@ function bindScreenEvents() {
     el.addEventListener('click', () => navigate(el.getAttribute('data-go')));
   });
 
-  const mobileTarget = { preferences: 'preferences', reviews: 'reputation', accessibility: 'settings', help: 'help' };
   rootEl.querySelectorAll('[data-ms-filter]').forEach((el) => el.addEventListener('click', () => { state.myServicesFilter = el.getAttribute('data-ms-filter'); render(); }));
   rootEl.querySelector('[data-action="profile-back"]')?.addEventListener('click', () => { state.profileTab = null; render(); });
   rootEl.querySelectorAll('[data-profile-tab]').forEach((el) => {
     el.addEventListener('click', () => {
       const tab = el.getAttribute('data-profile-tab');
-      if (el.classList.contains('profile-menu-row') && !isDesktopView()) {
-        navigate(mobileTarget[tab]);
-        return;
-      }
       state.profileTab = tab;
       render();
     });

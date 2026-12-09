@@ -2696,3 +2696,21 @@ video {
   .screen-root[data-screen="activity"], .screen-root[data-screen="my-services"] { grid-template-rows: auto auto minmax(0, 1fr); }
   .screen-root[data-screen="activity"] > .desk-rail, .screen-root[data-screen="my-services"] > .desk-rail { align-self: start; margin-top: 16px; }
 }
+
+/* Profile pane on mobile + tablet: same options -> section flow as desktop */
+@media (max-width: 899px) {
+  .screen-root[data-screen="profile"] > .profile-menu-list { display: none; }
+  .screen-root[data-screen="profile"] > section.profile-pane { display: flex; flex-direction: column; gap: 12px; order: 1; }
+  .screen-root[data-screen="profile"] > .btn-danger-outline,
+  .screen-root[data-screen="profile"] > [role="alertdialog"] { order: 2; }
+  .profile-pane.is-menu { display: grid !important; grid-template-columns: 1fr; gap: 10px; }
+  .profile-pane.is-menu .profile-menu-row { border: 1px solid var(--color-outline); border-radius: var(--radius-lg); background: var(--color-surface-raised); padding: 14px; }
+  .profile-pane .pane-body { display: flex; flex-direction: column; gap: 16px; }
+  .profile-pane .pane-head { padding-bottom: 10px; }
+  /* section open: show only the section */
+  .screen-root[data-screen="profile"]:has(.profile-pane:not(.is-menu)) > :not(.profile-pane):not(.top-header):not(.profile-header-title) { display: none; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .profile-pane.is-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-pane .pane-body { max-width: 640px; }
+}
