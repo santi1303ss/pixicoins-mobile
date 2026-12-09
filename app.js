@@ -354,7 +354,7 @@ function escapeHtml(str) {
 }
 
 function navigate(screen, options = {}) {
-  const paneFor = { reputation: 'reviews', settings: 'accessibility', preferences: 'preferences', help: 'help' };
+  const paneFor = { reputation: 'reviews', settings: 'accessibility', preferences: 'preferences', help: 'help', wallet: 'wallet', rewards: 'rewards' };
   if (paneFor[screen] && isDesktopView()) {
     state.profileTab = paneFor[screen];
     screen = 'profile';
@@ -752,11 +752,32 @@ function paneChoiceTiles(list, selected, attr) {
     .join('');
 }
 
+function walletHistoryItems() {
+  return [
+    ...state.bookings.map((bk) => ({
+      label: `${bk.status === 'Confirmed' ? 'Reserved' : 'Completed'} · ${bk.title}`,
+      meta: `${bk.provider} · ${bk.slot}`,
+      amount: '-8 PC',
+    })),
+    { label: 'Earned · Peer tutoring sessions (4)', meta: 'Completed campus services offered by you', amount: '+32 PC' },
+    { label: 'Welcome bonus', meta: 'Verified @university.edu account', amount: '+16 PC' },
+  ];
+}
+
+const REWARD_PERKS = [
+  { title: 'Campus café', cost: 15, desc: 'Snack voucher' },
+  { title: 'Cinema pass', cost: 22, desc: 'Single ticket' },
+  { title: 'Music perk', cost: 30, desc: '1-month pass' },
+  { title: 'Study tools', cost: 40, desc: 'Digital benefit' },
+];
+
 function renderProfilePane() {
   const tab = state.profileTab;
   const tabs = [
     ['preferences', 'Preferences'],
     ['reviews', 'My reviews'],
+    ['wallet', 'Wallet'],
+    ['rewards', 'Campus rewards'],
     ['accessibility', 'Accessibility'],
     ['help', 'Help and support'],
   ];
@@ -798,6 +819,42 @@ function renderProfilePane() {
           .join('')}
       </div>
       <p class="t-sm">Here you only see the reviews you received. You cannot rate your own services.</p>`;
+  } else if (tab === 'wallet') {
+    body = `
+      <div class="balance-hero">
+        <div>
+          <p class="balance-hero-sub">Available balance</p>
+          <p class="balance-hero-title">${state.user.balance} PixiCoin${state.user.balance === 1 ? '' : 's'}</p>
+          <p class="balance-hero-sub">1 hour of service = 8 PixiCoins</p>
+        </div>
+        <span class="balance-hero-coin" aria-hidden="true">${COIN_ICON}</span>
+      </div>
+      <h3 class="t-body-strong">Exchange history</h3>
+      <div class="field-group pane-list" style="gap:10px;">
+        ${walletHistoryItems()
+          .map(
+            (item) => `
+          <div class="surface-card">
+            <div class="brand-row"><p class="t-body-strong">${escapeHtml(item.label)}</p><span class="t-sm-strong ${item.amount.startsWith('+') ? 't-accent' : ''}">${escapeHtml(item.amount)}</span></div>
+            <p class="t-sm">${escapeHtml(item.meta)}</p>
+          </div>`
+          )
+          .join('')}
+      </div>`;
+  } else if (tab === 'rewards') {
+    body = `
+      <p class="t-sm">Optional · Use extra PixiCoins here or save them for services. PixiCoins are designed for peer-to-peer campus exchanges.</p>
+      <div class="field-group pane-list" style="gap:10px;">
+        ${REWARD_PERKS.map((perk) => {
+          const diff = perk.cost - state.user.balance;
+          return `
+          <div class="reward-status-card">
+            <div class="brand-row"><p class="t-body-strong">${escapeHtml(perk.title)}</p><span class="t-sm-strong t-accent">${perk.cost} PC</span></div>
+            <p class="t-sm">${escapeHtml(perk.desc)}</p>
+            <p class="t-sm-strong">${diff <= 0 ? 'Available' : `Need ${diff} more PC`}</p>
+          </div>`;
+        }).join('')}
+      </div>`;
   } else if (tab === 'accessibility') {
     body = `
       <div class="field-group" style="gap:10px;">
@@ -834,6 +891,8 @@ function renderProfilePane() {
     const rows = [
       ['preferences', ICONS.settings, 'Preferences', 'Topics and skills you share'],
       ['reviews', ICONS.star, 'My reviews', 'Your ratings and reviews'],
+      ['wallet', ICONS.wallet || ICONS.calendar, 'Wallet', 'Balance and exchange history'],
+      ['rewards', ICONS.star, 'Campus rewards', 'Optional campus benefits'],
       ['accessibility', ICONS.users, 'Accessibility', 'Language and appearance'],
       ['help', ICONS.users, 'Help and support', 'We are here to help'],
     ];
