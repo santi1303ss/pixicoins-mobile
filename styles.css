@@ -2772,3 +2772,7 @@ video {
 /* Coin-priced amounts: "8 🪙" */
 .pc { display: inline-flex; align-items: center; gap: 0.25em; white-space: nowrap; vertical-align: baseline; }
 .coin-mini { width: 1.1em; height: 1.1em; flex: none; position: relative; top: 0.06em; }
+
+/* Number and coin share the same vertical center */
+.pc { align-items: center; line-height: 1; vertical-align: middle; }
+.coin-mini { top: 0; position: static; display: block; }
