@@ -2558,3 +2558,6 @@ video {
 .profile-bio-input:focus { border-color: var(--color-primary); background: var(--color-surface-raised); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent); }
 
 .profile-bio-input { min-height: 0; padding: 8px 14px; line-height: 20px; max-height: calc(3 * 20px + 18px); overflow-y: auto; }
+
+.profile-bio-input { border-radius: 8px; scrollbar-width: none; -ms-overflow-style: none; }
+.profile-bio-input::-webkit-scrollbar { display: none; }
