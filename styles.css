@@ -2773,4 +2773,4 @@ video {
 
 /* Coin-priced amounts: number + coin */
 .pc { display: inline-flex; align-items: baseline; gap: 0.35em; line-height: 1; white-space: nowrap; }
-.coin-mini { width: 0.75em; height: 0.75em; flex: none; display: inline-block; margin-bottom: 0.05em; }
+.coin-mini { width: 1.15em; height: 1.15em; flex: none; display: inline-block; margin-bottom: -0.15em; }
