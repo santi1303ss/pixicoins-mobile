@@ -2679,3 +2679,20 @@ video {
   .profile-menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .profile-menu-list .profile-menu-row { border: 1px solid var(--color-outline); border-radius: var(--radius-lg); background: var(--color-surface-raised); padding: 14px; }
 }
+
+/* Compact desktop (iPad portrait, 900-1199px): drop the right rail, give the list the width */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .screen-root[data-screen="services"],
+  .screen-root[data-screen="activity"],
+  .screen-root[data-screen="my-services"] { grid-template-columns: 232px minmax(0, 1fr); column-gap: 24px; }
+  .screen-root[data-screen="services"] > .desk-rail { display: none; }
+  .screen-root[data-screen="services"] > .search-box { grid-column: 2; }
+  .screen-root[data-screen="activity"] > .desk-filters,
+  .screen-root[data-screen="my-services"] > .desk-filters { grid-column: 1; grid-row: 2; }
+  .screen-root[data-screen="activity"] > .desk-rail,
+  .screen-root[data-screen="my-services"] > .desk-rail { grid-column: 1; grid-row: 3; }
+  .screen-root[data-screen="activity"] > .activity-feed { grid-column: 2; grid-row: 2 / span 2; }
+  .screen-root[data-screen="my-services"] > .services-grid { grid-column: 2; grid-row: 2 / span 2; }
+  .screen-root[data-screen="activity"], .screen-root[data-screen="my-services"] { grid-template-rows: auto auto minmax(0, 1fr); }
+  .screen-root[data-screen="activity"] > .desk-rail, .screen-root[data-screen="my-services"] > .desk-rail { align-self: start; margin-top: 16px; }
+}
