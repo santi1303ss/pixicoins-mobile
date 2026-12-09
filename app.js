@@ -117,7 +117,7 @@ const state = {
     shareSkills: [],
     bio: '',
   },
-  profileTab: 'preferences',
+  profileTab: null,
   bioEditing: false,
   searchQuery: '',
   activeCategory: 'All',
@@ -354,6 +354,7 @@ function escapeHtml(str) {
 }
 
 function navigate(screen, options = {}) {
+  if (screen === 'profile' && state.screen !== 'profile') state.profileTab = null;
   if (!options.replace && state.screen !== screen) {
     state.history.push(state.screen);
   }
@@ -823,10 +824,32 @@ function renderProfilePane() {
         <div><button type="submit" class="btn btn-primary" style="width:auto;padding:0 28px;">Send message to campus support</button></div>
       </form>`;
   }
+  if (!tab) {
+    const rows = [
+      ['preferences', ICONS.settings, 'Preferences', 'Topics and skills you share'],
+      ['reviews', ICONS.star, 'My reviews', 'Your ratings and reviews'],
+      ['accessibility', ICONS.users, 'Accessibility', 'Language and appearance'],
+      ['help', ICONS.users, 'Help and support', 'We are here to help'],
+    ];
+    return `
+    <section class="profile-pane is-menu" aria-label="Profile sections">
+      ${rows
+        .map(
+          ([k, icon, t, sub]) => `
+      <button type="button" class="profile-menu-row" data-profile-tab="${k}">
+        <div class="profile-menu-left"><span class="profile-icon-badge" aria-hidden="true">${icon}</span><div><p class="t-body-strong">${t}</p><p class="t-sm">${sub}</p></div></div>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>`
+        )
+        .join('')}
+    </section>`;
+  }
+  const title = tabs.find(([k]) => k === tab)[1];
   return `
-    <section class="profile-pane" aria-label="Profile section">
-      <div class="pane-tabs" role="tablist">
-        ${tabs.map(([k, l]) => `<button type="button" role="tab" class="pane-tab" data-profile-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}
+    <section class="profile-pane" aria-label="${title}">
+      <div class="pane-head">
+        <button type="button" class="icon-btn" data-action="profile-back" aria-label="Back to profile options"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
+        <h2 class="t-h2">${title}</h2>
       </div>
       <div class="pane-body">${body}</div>
     </section>`;
@@ -2367,6 +2390,7 @@ function bindScreenEvents() {
   });
 
   const mobileTarget = { preferences: 'preferences', reviews: 'reputation', accessibility: 'settings', help: 'help' };
+  rootEl.querySelector('[data-action="profile-back"]')?.addEventListener('click', () => { state.profileTab = null; render(); });
   rootEl.querySelectorAll('[data-profile-tab]').forEach((el) => {
     el.addEventListener('click', () => {
       const tab = el.getAttribute('data-profile-tab');
