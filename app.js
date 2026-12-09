@@ -2199,32 +2199,27 @@ function render() {
       </div>
     `;
   } else if (s === 'user-profile') {
-    const svc = state.services.find((x) => x.provider === state.selectedProviderName) || state.services[0];
+    const first = state.services.find((x) => x.provider === state.selectedProviderName) || state.services[0];
+    const offered = state.services.filter((x) => x.provider === first.provider);
+    const totalReviews = offered.reduce((n, x) => n + (x.reviews || 0), 0);
+    const avg = offered.length ? (offered.reduce((n, x) => n + (x.rating || 0), 0) / offered.length).toFixed(1) : '–';
     html = `
       ${renderTopHeader('User profile', 'detail')}
-      <div class="surface-card">
-        <div class="provider-row">
-          ${renderAvatar(svc.provider, svc.initials, svc.avatarColor, 'avatar-lg')}
-          <div>
-            <p class="t-body-strong">${escapeHtml(svc.provider)}</p>
-            <p class="t-sm t-accent">Verified @university.edu</p>
-            <p class="t-sm t-rating">★ ${Math.round(svc.rating)} (${svc.reviews} reviews)</p>
-          </div>
+      <nav class="breadcrumb desk-only" aria-label="Breadcrumb"><button type="button" class="text-link" data-go="services">Services</button><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(first.provider)}</span></nav>
+      <aside class="userp-id">
+        <span class="profile-avatar-lg" aria-hidden="true">${renderAvatarContent(first.provider, first.initials)}</span>
+        <p class="t-h2" style="font-weight:700;margin:0;">${escapeHtml(first.provider)}</p>
+        <p class="t-sm t-accent">Verified @university.edu</p>
+        <div class="profile-stats-card">
+          <div class="profile-stat-btn"><span class="profile-stat-value">${avg}</span><span class="t-sm">Rating</span></div>
+          <div class="profile-stat-btn"><span class="profile-stat-value">${totalReviews}</span><span class="t-sm">Reviews</span></div>
+          <div class="profile-stat-btn"><span class="profile-stat-value is-accent">${offered.length}</span><span class="t-sm">${offered.length === 1 ? 'Service' : 'Services'}</span></div>
         </div>
-      </div>
-      <h2 class="t-h2">Services offered</h2>
-      <div class="service-card">
-        ${renderServiceMedia(svc.imageDataUrl, svc.visualType, svc.title, 120)}
-        <div class="service-card-body">
-          <p class="t-body-strong">${escapeHtml(svc.title)}</p>
-          <p class="t-sm">${escapeHtml(svc.format)} · 60 min · 8 PixiCoins</p>
-          <p class="t-sm">${escapeHtml(svc.description)}</p>
-        </div>
-      </div>
-      <div class="btn-stack">
-        <button type="button" class="btn btn-primary" data-open-service="${svc.id}">View service details</button>
-        <button type="button" class="btn btn-outline" data-go="services">Back to Services</button>
-      </div>
+      </aside>
+      <section class="userp-main">
+        <h2 class="t-h2">Services offered</h2>
+        <div class="services-grid userp-list">${renderServiceGridCards(offered)}</div>
+      </section>
     `;
   } else if (s === 'wallet') {
     const historyItems = [
