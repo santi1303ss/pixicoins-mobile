@@ -374,22 +374,6 @@ function toggleTheme() {
   render();
 }
 
-{
-  const drawer = document.getElementById('menu-drawer');
-  const scrim = document.getElementById('menu-scrim');
-  const setMenu = (open) => {
-    drawer.hidden = !open;
-    scrim.hidden = !open;
-    document.querySelectorAll('[data-action="open-menu"]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
-    if (open) drawer.querySelector('button[data-nav]').focus();
-  };
-  document.querySelectorAll('[data-action="open-menu"]').forEach((b) => b.addEventListener('click', () => setMenu(true)));
-  document.querySelector('[data-action="close-menu"]').addEventListener('click', () => setMenu(false));
-  scrim.addEventListener('click', () => setMenu(false));
-  drawer.addEventListener('click', (e) => { if (e.target.closest('[data-nav]')) setMenu(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) setMenu(false); });
-}
-
 document.querySelectorAll('[data-nav]').forEach((btn) => {
   btn.addEventListener('click', () => {
     state.history = [];

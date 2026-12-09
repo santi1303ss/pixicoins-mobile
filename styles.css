@@ -2239,7 +2239,7 @@ video {
 /* ==========================================================================
    Menu drawer (hamburger) + bottom nav gets a 5th "Menu" item
    ========================================================================== */
-.bottom-nav { grid-template-columns: repeat(5, 1fr); }
+.bottom-nav { grid-template-columns: repeat(4, 1fr); }
 .menu-btn { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--radius-md, 10px); color: var(--color-text); }
 .menu-btn:hover { background: var(--color-surface); }
 .menu-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 60; }
