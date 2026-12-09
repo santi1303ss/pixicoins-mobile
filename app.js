@@ -878,6 +878,8 @@ function render() {
         <div><p class="t-body-strong">${title}</p><p class="t-sm">${sub}</p></div>
       </div>`;
     html = `
+      <aside class="auth-aside auth-aside-photo" aria-hidden="true">${renderStartHeroVisual()}</aside>
+      <div class="auth-main">
       <div class="brand-row">
         <div>
           <p class="eyebrow eyebrow-success">Onboarding complete</p>
@@ -902,6 +904,7 @@ function render() {
       <div class="btn-stack">
         <button type="button" class="btn btn-primary" data-go="services">Claim &amp; go to Services →</button>
         <p class="t-sm" style="text-align:center;">No fees · Update preferences anytime in My profile</p>
+      </div>
       </div>
     `;
   } else if (s === 'services') {
