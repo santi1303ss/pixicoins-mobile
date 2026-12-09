@@ -2726,3 +2726,14 @@ video {
 @media (min-width: 600px) and (max-width: 899px) {
   .profile-pane.is-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Smaller profile tiles */
+@media (max-width: 899px) {
+  .profile-pane.is-menu { gap: 10px; }
+  .profile-pane.is-menu .profile-menu-row { aspect-ratio: auto; min-height: 0; padding: 12px; gap: 6px; }
+  .profile-pane.is-menu .profile-menu-left { gap: 8px; }
+  .profile-pane.is-menu .profile-icon-badge { width: 32px; height: 32px; }
+  .profile-pane.is-menu .profile-icon-badge svg { width: 16px; height: 16px; }
+  .profile-pane.is-menu .profile-menu-row .t-body-strong { font-size: 14px; }
+  .profile-pane.is-menu .profile-menu-row .t-sm { font-size: 11.5px; }
+}
