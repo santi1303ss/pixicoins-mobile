@@ -2561,3 +2561,5 @@ video {
 
 .profile-bio-input { border-radius: 8px; scrollbar-width: none; -ms-overflow-style: none; }
 .profile-bio-input::-webkit-scrollbar { display: none; }
+
+.profile-bio-input { text-align: center; }
