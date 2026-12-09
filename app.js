@@ -608,9 +608,8 @@ function renderServiceGridCards(filtered) {
           </h2>
           <p class="service-card-desc card-extra">${escapeHtml(svc.description || '')}</p>
           <div class="tag-row card-extra">
-            <span class="tag">${escapeHtml(svc.category)}</span>
             <span class="tag">60 min</span>
-            <span class="tag">${svc.format === 'Virtual' ? 'Video call' : escapeHtml(svc.location || 'On campus')}</span>
+            ${svc.format === 'Virtual' ? '' : `<span class="tag">${escapeHtml(svc.location || 'On campus')}</span>`}
             ${Array.isArray(svc.slots) && svc.slots.length ? `<span class="tag tag-accent">Next: ${escapeHtml(svc.slots[0])}</span>` : ''}
           </div>
           <div class="service-card-foot">
