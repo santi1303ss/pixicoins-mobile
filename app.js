@@ -846,7 +846,7 @@ function renderProfilePane() {
   }
   const title = tabs.find(([k]) => k === tab)[1];
   return `
-    <section class="profile-pane" aria-label="${title}">
+    <section class="profile-pane" data-tab="${tab}" aria-label="${title}">
       <div class="pane-head">
         <button type="button" class="icon-btn" data-action="profile-back" aria-label="Back to profile options"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
         <h2 class="t-h2">${title}</h2>

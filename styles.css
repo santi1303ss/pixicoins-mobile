@@ -2578,3 +2578,32 @@ video {
 
 .bio-bubble { border-radius: 0; padding: 6px 4px; border-left: 0 !important; border-right: 0 !important; }
 .bio-bubble:not(:empty) { background: transparent; border-top-color: var(--color-outline); border-bottom-color: var(--color-outline); }
+
+/* ===== Profile panes: compact, header fixed, only the body scrolls ===== */
+@media (min-width: 900px) {
+  .screen-root[data-screen="profile"] > section.profile-pane:not(.is-menu):last-child {
+    padding: 0; gap: 0; overflow: hidden; max-height: calc(100dvh - 150px); display: flex; flex-direction: column;
+  }
+  .profile-pane .pane-head { padding: 14px 20px; flex: 0 0 auto; }
+  .profile-pane .pane-body {
+    padding: 20px; gap: 20px; overflow-y: auto; min-height: 0; flex: 1 1 auto;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start;
+    scrollbar-gutter: stable; scrollbar-width: thin;
+  }
+  .profile-pane .pane-body > * { grid-column: 1 / -1; }
+
+  /* Preferences: pill chips instead of big tiles */
+  .profile-pane[data-tab="preferences"] .choice-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .profile-pane[data-tab="preferences"] .choice-tile { width: auto; min-height: 36px; padding: 0 14px; gap: 8px; border-radius: var(--radius-full); font-size: var(--text-sm); }
+  .profile-pane[data-tab="preferences"] .custom-slot-row { max-width: 460px; }
+
+  /* Reviews: compact summary, reviews side by side */
+  .profile-pane[data-tab="reviews"] .balance-hero { padding: 14px 18px; min-height: 0; }
+  .profile-pane[data-tab="reviews"] .balance-hero-title { font-size: 28px; line-height: 1.2; margin: 2px 0; }
+  .profile-pane[data-tab="reviews"] .pane-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+  /* Accessibility and Help: two columns */
+  .profile-pane[data-tab="accessibility"] .pane-body > *,
+  .profile-pane[data-tab="help"] .pane-body > * { grid-column: auto; }
+  .profile-pane[data-tab="help"] .pane-list { gap: 10px; }
+}
