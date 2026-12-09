@@ -856,7 +856,7 @@ function renderProfilePane() {
 }
 
 function renderBioCard() {
-  return `<textarea class="profile-bio-input" id="bio-input" rows="2" maxlength="200" aria-label="Biography" placeholder="Tell us something about you…">${escapeHtml((state.user.bio || '').trim())}</textarea>`;
+  return `<textarea class="profile-bio-input" id="bio-input" rows="1" maxlength="200" aria-label="Biography" placeholder="Tell us something about you…">${escapeHtml((state.user.bio || '').trim())}</textarea>`;
 }
 
 function render() {
@@ -2406,7 +2406,11 @@ function bindScreenEvents() {
   if (bioInput) {
     const fit = () => { bioInput.style.height = 'auto'; bioInput.style.height = bioInput.scrollHeight + 'px'; };
     fit();
-    bioInput.addEventListener('input', fit);
+    bioInput.addEventListener('input', () => {
+      const lines = bioInput.value.split('\n');
+      if (lines.length > 3) bioInput.value = lines.slice(0, 3).join('\n');
+      fit();
+    });
     bioInput.addEventListener('blur', () => {
       state.user.bio = bioInput.value.trim().slice(0, 200);
       saveState();
