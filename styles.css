@@ -2,11 +2,20 @@
    PixiCoins Design System Tokens (DESIGN-PixiCoin.md)
    Mobile-First (393px reference)
 
-   BREAKPOINTS (single source of truth - use only these):
-     Mobile   :   0 - 743px   one column, bottom tab bar
-     Tablet   : 744 - 1023px  one 744px column, 2-col grids, bottom tab bar
-     Desktop  : 1024px+       top navigation, 3-col grids, 2-col detail
-     Wide     : 1440px+       wider container, 4-col service grid
+   BREAKPOINTS (single source of truth - use only these)
+   Aligned with Material Design 3 / Android window size classes
+   (compact < 600, medium 600-839, expanded 840-1199, large 1200-1599,
+   extra-large 1600+), Tailwind (md 768, lg 1024, 2xl 1536) and
+   Bootstrap 5 (sm 576, md 768, lg 992, xxl 1400).
+
+     Mobile   :    0 -  599px  one column, bottom tab bar
+                               (iPhone SE 320, 6/7/8 375, 12-15 390-430)
+     Tablet   :  600 - 1023px  navigation RAIL on the left, 2-col grids,
+                               touch-first (iPad mini 744, iPad 768-834,
+                               iPad landscape 1024 is already Desktop)
+     Desktop  : 1024 - 1439px  top navigation, 3-col grids, 2-col detail,
+                               2-col profile, search beside the title
+     Wide     : 1440px+        wider container, 4-col service grid
    ========================================================================== */
 
 :root {
@@ -554,7 +563,7 @@ a:focus-visible {
   box-shadow: 0 10px 28px rgba(20, 28, 46, 0.10);
 }
 
-@media (min-width: 744px) {
+@media (min-width: 600px) {
   .fp-popover {
     width: 440px;
   }
@@ -1685,7 +1694,7 @@ a:focus-visible {
 }
 
 /* Responsive Breakpoints */
-@media (min-width: 744px) {
+@media (min-width: 600px) {
   .service-media-img--detail {
     height: 280px;
   }
@@ -1868,7 +1877,7 @@ a:focus-visible {
 .note-row svg { flex-shrink: 0; margin-top: 1px; }
 .profile-icon-badge { color: var(--color-accent); }
 .desktop-only { display: none; }
-@media (min-width: 744px) { .desktop-only { display: flex; } }
+@media (min-width: 600px) { .desktop-only { display: flex; } }
 
 [hidden] { display: none !important; }
 
@@ -1924,16 +1933,36 @@ video {
   }
 }
 
-/* Tablet: keep the bottom nav aligned with the 744px content column */
-@media (min-width: 744px) and (max-width: 1023px) {
+/* Tablet 600-1023: the bottom tab bar becomes a navigation rail on the left */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .app-shell.has-rail {
+    padding-left: 88px;
+  }
+
   .bottom-nav {
-    left: 50%;
+    top: 0;
+    bottom: 0;
+    left: 0;
     right: auto;
-    width: 100%;
-    max-width: 744px;
-    transform: translateX(-50%);
-    border-left: 1px solid var(--color-outline);
+    width: 88px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 8px;
+    padding: 24px 8px;
+    border-top: none;
     border-right: 1px solid var(--color-outline);
+  }
+
+  .bottom-nav-item {
+    min-height: 64px;
+  }
+
+  .screen-root {
+    max-width: 880px;
+    padding-bottom: 40px;
   }
 
   .detail-layout {
@@ -1997,8 +2026,8 @@ video {
    extra room is used for structure, not for bigger elements)
    ========================================================================== */
 
-/* Tablet 744-1023: greeting and balance card share the first row */
-@media (min-width: 744px) and (max-width: 1023px) {
+/* Tablet 600-1023: greeting and balance card share the first row */
+@media (min-width: 600px) and (max-width: 1023px) {
   .screen-root[data-screen="services"] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

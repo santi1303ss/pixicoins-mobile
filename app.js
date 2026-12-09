@@ -663,6 +663,7 @@ function updateNavChrome() {
   rootEl.classList.toggle('detail-view', state.screen === 'detail');
   rootEl.classList.toggle('auth-view', authScreens.includes(state.screen));
   rootEl.dataset.screen = state.screen;
+  document.getElementById('app').classList.toggle('has-rail', showMobileTabs);
   document.getElementById('app').classList.toggle('auth-mode', authScreens.includes(state.screen));
 
   desktopBalanceEl.textContent = `${state.user.balance} PixiCoin${state.user.balance === 1 ? '' : 's'}`;
