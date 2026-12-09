@@ -357,6 +357,7 @@ function navigate(screen, options = {}) {
   state.screen = screen;
   render();
   window.scrollTo(0, 0);
+  rootEl.scrollTop = 0;
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
   rootEl.focus({ preventScroll: true });
@@ -371,6 +372,22 @@ function toggleTheme() {
   state.theme = state.theme === 'light' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', state.theme);
   render();
+}
+
+{
+  const drawer = document.getElementById('menu-drawer');
+  const scrim = document.getElementById('menu-scrim');
+  const setMenu = (open) => {
+    drawer.hidden = !open;
+    scrim.hidden = !open;
+    document.querySelectorAll('[data-action="open-menu"]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    if (open) drawer.querySelector('button[data-nav]').focus();
+  };
+  document.querySelectorAll('[data-action="open-menu"]').forEach((b) => b.addEventListener('click', () => setMenu(true)));
+  document.querySelector('[data-action="close-menu"]').addEventListener('click', () => setMenu(false));
+  scrim.addEventListener('click', () => setMenu(false));
+  drawer.addEventListener('click', (e) => { if (e.target.closest('[data-nav]')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) setMenu(false); });
 }
 
 document.querySelectorAll('[data-nav]').forEach((btn) => {
@@ -695,6 +712,21 @@ function updateNavChrome() {
   });
 }
 
+function authAsideHtml() {
+  return `
+      <aside class="auth-aside" aria-hidden="true">
+        <p class="eyebrow">Your talent has value</p>
+        <h2 class="t-display">Your community awaits.</h2>
+        <p class="t-body t-muted">Trade what you know with students from your university.</p>
+        <ol class="auth-steps">
+          <li><span>01</span><div><p class="t-body-strong">Share your talent</p><p class="t-sm">Offer tutoring, design, coding and more.</p></div></li>
+          <li><span>02</span><div><p class="t-body-strong">Learn from your community</p><p class="t-sm">Find help for your courses and projects.</p></div></li>
+          <li><span>03</span><div><p class="t-body-strong">Exchange time, not money</p><p class="t-sm">1 hour = 8 PixiCoins.</p></div></li>
+        </ol>
+      </aside>
+  `;
+}
+
 function render() {
   updateNavChrome();
   const s = state.screen;
@@ -702,6 +734,8 @@ function render() {
 
   if (s === 'start') {
     html = `
+      ${authAsideHtml()}
+      <div class="auth-main">
       <div class="auth-brand">
         <div class="brand-lockup">
           <span class="brand-mark" aria-hidden="true">P</span>
@@ -719,9 +753,12 @@ function render() {
         <button type="button" class="btn btn-outline" data-go="login">Log in</button>
         <p class="t-sm" style="text-align:center;">Verified with your @university.edu email</p>
       </div>
+      </div>
     `;
   } else if (s === 'login') {
     html = `
+      ${authAsideHtml()}
+      <div class="auth-main">
       <button type="button" class="auth-brand" data-go="start" aria-label="Back to start">
         <span class="brand-lockup">
           <span class="brand-mark" aria-hidden="true">P</span>
@@ -746,25 +783,17 @@ function render() {
         <button type="submit" class="btn btn-primary">Log in</button>
         <p class="t-sm auth-switch">No account yet? <button type="button" class="text-link" data-go="signup">Create an account</button></p>
       </form>
+      </div>
     `;
   } else if (s === 'signup') {
     html = `
-      <aside class="auth-aside" aria-hidden="true">
-        <p class="eyebrow">Your talent has value</p>
-        <h2 class="t-display">Your community awaits.</h2>
-        <p class="t-body t-muted">Trade what you know with students from your university.</p>
-        <ol class="auth-steps">
-          <li><span>01</span><div><p class="t-body-strong">Share your talent</p><p class="t-sm">Offer tutoring, design, coding and more.</p></div></li>
-          <li><span>02</span><div><p class="t-body-strong">Learn from your community</p><p class="t-sm">Find help for your courses and projects.</p></div></li>
-          <li><span>03</span><div><p class="t-body-strong">Exchange time, not money</p><p class="t-sm">1 hour = 8 PixiCoins.</p></div></li>
-        </ol>
-      </aside>
+      ${authAsideHtml()}
       <div class="auth-main">
       <div class="auth-brand">
         <h1 class="t-h1">Create an account</h1>
         <p class="eyebrow">Your skills have value</p>
       </div>
-      <div class="field-group" style="gap:6px;">
+      <div class="field-group auth-intro" style="gap:6px;">
         <h2 class="t-h2">Your community awaits.</h2>
         <p class="t-body t-muted">Create your account and set your preferences.</p>
       </div>
@@ -802,6 +831,8 @@ function render() {
       return `<button type="button" class="choice-tile" ${attr}="${escapeHtml(t)}" aria-pressed="${active}"><span>${escapeHtml(t)}</span><span aria-hidden="true">${active ? '✓' : ''}</span></button>`;
     };
     html = `
+      ${authAsideHtml()}
+      <div class="auth-main">
       <div class="auth-brand">
         <h1 class="t-h1">Your preferences</h1>
         <p class="eyebrow">Initial setup · only when you sign up</p>
@@ -826,6 +857,7 @@ function render() {
       <div class="btn-stack">
         <button type="button" class="btn btn-primary" data-go="welcome">Save and continue</button>
         <button type="button" class="btn btn-ghost" data-go="welcome">Skip for now</button>
+      </div>
       </div>
     `;
   } else if (s === 'welcome') {
@@ -882,7 +914,6 @@ function render() {
           <h1 class="t-h1">Services</h1>
           <p class="eyebrow">Recommended based on your preferences · ${filtered.length} ${filtered.length === 1 ? 'service' : 'services'}</p>
         </div>
-        <button type="button" class="text-link" data-go="my-services">My services →</button>
       </div>
       <div class="brand-row mobile-greeting">
         <div>
@@ -980,14 +1011,8 @@ function render() {
           ${[['recommended', 'Featured'], ['rating', 'Highest rated']].map(([v, l]) => deskOption('data-sort-by', v, l, state.sortBy === v)).join('')}
         </div>
         ${hasAnyFilter ? '<button type="button" class="text-link" data-action="reset-all-services">Reset filters</button>' : ''}
-        <button type="button" class="text-link" data-go="preferences">Edit preferences</button>
       </section>
       <aside class="desk-rail" aria-label="Your campus summary">
-        <button type="button" class="rail-card rail-balance" data-go="wallet">
-          <span class="rail-label">Available balance</span>
-          <span class="rail-balance-row"><span><strong>${state.user.balance}</strong> PixiCoin${state.user.balance === 1 ? '' : 's'}</span><span class="balance-hero-coin" aria-hidden="true">${COIN_ICON}</span></span>
-          <span class="t-sm">1 hour of service = 8 PixiCoins</span>
-        </button>
         <div class="rail-card">
           <h3 class="rail-title">Upcoming sessions</h3>
           ${
@@ -999,12 +1024,10 @@ function render() {
                   .join('')
               : '<p class="t-sm">No upcoming sessions yet. Book one from the list.</p>'
           }
-          <button type="button" class="text-link" data-go="activity">View all activity</button>
         </div>
         <div class="rail-card">
-          <h3 class="rail-title">Quick actions</h3>
+          <h3 class="rail-title">Have a skill to share?</h3>
           <button type="button" class="btn btn-primary btn-compact" data-go="create">Offer a service</button>
-          <button type="button" class="btn btn-outline btn-compact" data-go="rewards">Campus rewards</button>
         </div>
       </aside>
       <div class="brand-row mobile-foryou">

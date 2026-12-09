@@ -2214,21 +2214,12 @@ video {
 .auth-aside { display: none; }
 .auth-main { display: flex; flex-direction: column; gap: var(--space-base); }
 @media (min-width: 1024px) {
-  .screen-root.auth-view[data-screen="signup"] {
-    max-width: 1120px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
-  }
-  .screen-root.auth-view[data-screen="signup"].no-bottom-nav { padding: 0; }
-  .screen-root.auth-view[data-screen="signup"] .auth-aside {
-    display: flex; flex-direction: column; gap: 20px; padding: 48px; background: var(--color-surface); justify-content: center;
-  }
-  .screen-root.auth-view[data-screen="signup"] .auth-main { padding: 48px; }
   .auth-steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
   .auth-steps li { display: flex; gap: 20px; }
   .auth-steps li > span { font-weight: 700; color: var(--color-primary); min-width: 28px; }
-  .screen-root.auth-view[data-screen="signup"] .auth-main .auth-brand .eyebrow { display: none; }
 }
 @media (min-width: 600px) and (max-width: 1023px) {
-  .screen-root.auth-view[data-screen="signup"] .auth-aside { display: none; }
+  .screen-root.auth-view .auth-aside { display: none; }
 }
 
 .create-aside { display: none; }
@@ -2243,4 +2234,80 @@ video {
   /* Preferences: wide card, options in four columns */
   .screen-root.narrow-view[data-screen="onboarding"] { max-width: 820px; }
   .screen-root[data-screen="onboarding"] .choice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ==========================================================================
+   Menu drawer (hamburger) + bottom nav gets a 5th "Menu" item
+   ========================================================================== */
+.bottom-nav { grid-template-columns: repeat(5, 1fr); }
+.menu-btn { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--radius-md, 10px); color: var(--color-text); }
+.menu-btn:hover { background: var(--color-surface); }
+.menu-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 60; }
+.menu-drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(320px, 86vw); background: var(--color-surface-raised); z-index: 61; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-hover); }
+.menu-drawer[hidden], .menu-scrim[hidden] { display: none; }
+.menu-drawer-head { display: flex; align-items: center; justify-content: space-between; }
+.menu-drawer .menu-btn { display: inline-flex; }
+.menu-drawer-links { display: flex; flex-direction: column; gap: 2px; }
+.menu-drawer-links button { text-align: left; min-height: 48px; padding: 0 12px; border-radius: var(--radius-md, 10px); font-size: var(--text-body); color: var(--color-text); }
+.menu-drawer-links button:hover { background: var(--color-surface); }
+
+/* ==========================================================================
+   Desktop (>=1024): app fits the viewport, every region scrolls on its own
+   ========================================================================== */
+@media (min-width: 1024px) {
+  html, body { height: 100%; overflow: hidden; }
+  .app-shell { height: 100dvh; min-height: 0; overflow: hidden; }
+  .menu-btn { display: inline-flex; }
+  .top-nav-desktop { height: 64px; flex: 0 0 auto; }
+  .desktop-nav-inner { max-width: none; justify-content: flex-start; padding: 0 24px; gap: 12px; }
+  .desktop-links { margin-left: 32px; }
+  .desktop-actions { margin-left: auto; }
+
+  .screen-root, .screen-root.narrow-view, .screen-root.medium-view, .screen-root.detail-view {
+    --w: 1280px;
+    flex: 1 1 0; min-height: 0; overflow-y: auto;
+    width: 100%; max-width: none !important; margin: 0 !important;
+    padding: 24px max(32px, calc((100% - var(--w)) / 2)) 32px;
+  }
+  .screen-root.medium-view { --w: 760px; }
+  .screen-root.detail-view { --w: 1200px; }
+  .screen-root[data-screen="profile"] { --w: 1000px; }
+  .screen-root[data-screen="services"] { --w: 1360px; }
+  .screen-root[data-screen="create"] { --w: 1120px; }
+  .screen-root[data-screen="activity"], .screen-root[data-screen="my-services"] { --w: 1280px; }
+
+  /* Services: filters | results | rail, each scrolls independently */
+  .screen-root[data-screen="services"] {
+    overflow: hidden;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    padding-bottom: 24px;
+  }
+  .screen-root[data-screen="services"] > .desk-filters { grid-row: 2 / 4; position: static; align-self: stretch; overflow-y: auto; }
+  .screen-root[data-screen="services"] > .services-grid { grid-row: 3; align-self: stretch; align-content: start; overflow-y: auto; min-height: 0; padding: 2px 4px 8px 2px; }
+  .screen-root[data-screen="services"] > .desk-rail { grid-row: 3; position: static; align-self: stretch; overflow-y: auto; }
+  .screen-root[data-screen="services"] > .search-box { grid-row: 2; }
+
+  /* Detail: content and request panel scroll separately */
+  .screen-root[data-screen="detail"] { overflow: hidden; display: flex; flex-direction: column; }
+  .screen-root[data-screen="detail"] > .detail-layout { flex: 1 1 0; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .screen-root[data-screen="detail"] .detail-main { overflow-y: auto; min-height: 0; padding-right: 8px; }
+  .screen-root[data-screen="detail"] .detail-aside { position: static; align-self: start; max-height: 100%; overflow-y: auto; }
+
+  /* Create: form scrolls, preview stays */
+  .screen-root[data-screen="create"] { overflow: hidden; grid-template-rows: auto auto minmax(0, 1fr); }
+  .screen-root[data-screen="create"] > form { grid-row: 3; min-height: 0; overflow-y: auto; padding-right: 8px; }
+  .screen-root[data-screen="create"] > .create-aside { position: static; grid-row: 2 / span 2; }
+
+  /* Auth flows: full-height split, no floating card */
+  .app-shell.auth-mode { background: var(--color-bg); }
+  .screen-root.auth-view, .screen-root.auth-view.narrow-view {
+    overflow: hidden; padding: 0; display: grid; grid-template-columns: minmax(380px, 5fr) 6fr;
+    border: 0; border-radius: 0; box-shadow: none; background: transparent; max-width: none !important;
+  }
+  .screen-root.auth-view .auth-aside { display: flex; flex-direction: column; gap: 20px; justify-content: center; padding: 64px; background: var(--color-surface); min-height: 0; overflow-y: auto; }
+  .screen-root.auth-view .auth-main { --mw: 440px; min-height: 0; overflow-y: auto; justify-content: center; padding: 48px max(48px, calc((100% - var(--mw)) / 2)); }
+  .screen-root.auth-view[data-screen="onboarding"] .auth-main { --mw: 720px; }
+  .screen-root.auth-view[data-screen="onboarding"] .choice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .screen-root.auth-view .auth-intro { display: none; }
+  .screen-root.auth-view .auth-main > .auth-brand .eyebrow { display: none; }
 }

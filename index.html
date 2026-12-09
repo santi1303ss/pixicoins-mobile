@@ -15,6 +15,7 @@
     <!-- Desktop Top Navigation (hidden below 1024px (Desktop breakpoint)) -->
     <header class="top-nav-desktop" id="desktop-nav" hidden>
       <div class="desktop-nav-inner">
+        <button type="button" class="menu-btn" data-action="open-menu" aria-label="Open menu" aria-expanded="false" aria-controls="menu-drawer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <button type="button" class="brand-btn" data-nav="services" aria-label="PixiCoins Home">
           <span class="brand-mark" aria-hidden="true">P</span>
           <span class="brand-name">PixiCoins</span>
@@ -65,16 +66,31 @@
         </svg>
         <span>Profile</span>
       </button>
+      <button type="button" class="bottom-nav-item" data-action="open-menu" aria-label="Open menu" aria-controls="menu-drawer">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span>Menu</span>
+      </button>
     </nav>
   </div>
+
+  <div class="menu-scrim" id="menu-scrim" hidden></div>
+  <aside class="menu-drawer" id="menu-drawer" aria-label="Menu" hidden>
+    <div class="menu-drawer-head"><span class="brand-name">PixiCoins</span><button type="button" class="menu-btn" data-action="close-menu" aria-label="Close menu">✕</button></div>
+    <nav class="menu-drawer-links">
+      <button type="button" data-nav="wallet">Wallet</button>
+      <button type="button" data-nav="rewards">Rewards</button>
+      <button type="button" data-nav="reputation">Reputation</button>
+      <button type="button" data-nav="requests">Requests</button>
+      <button type="button" data-nav="preferences">Preferences</button>
+      <button type="button" data-nav="help">Help</button>
+      <button type="button" data-nav="settings">Settings</button>
+    </nav>
+  </aside>
 
   <!-- Live toast region -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js?v=1796248962"></script>
   <script src="i18n.js?v=1796248962"></script>
-<!-- impeccable-live-start -->
-<script src="http://localhost:8400/live.js?token=ceabddcc-d471-418d-8ec2-32168eaedb0c"></script>
-<!-- impeccable-live-end -->
 </body>
 </html>
