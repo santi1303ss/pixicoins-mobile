@@ -2324,3 +2324,12 @@ video {
   .desk-filters { gap: 14px; padding: 16px; }
   .field-input { min-height: 44px; }
 }
+
+@media (min-width: 900px) {
+  .screen-root[data-screen="services"] > .services-grid { grid-auto-rows: max-content; }
+  .desk-filter-block.desk-inline { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .desk-filter-block.desk-inline .desk-filter-title { flex: 0 0 100%; }
+  .desk-filter-block.desk-inline .desk-option { border: 1px solid var(--color-outline); min-height: 32px; }
+  .desk-filter-block.desk-inline .desk-option[aria-pressed="true"] { border-color: var(--color-primary); }
+  .desk-option { min-height: 32px; }
+}

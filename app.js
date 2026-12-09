@@ -998,15 +998,15 @@ function render() {
           <h3 class="desk-filter-title">Category</h3>
           ${['All', 'Tutoring', 'Design', 'Coding', 'Carpool', 'Practical'].map((c) => deskOption('data-category', c, c, state.activeCategory === c, catCount(c))).join('')}
         </div>
-        <div class="desk-filter-block">
+        <div class="desk-filter-block desk-inline">
           <h3 class="desk-filter-title">Session format</h3>
           ${['All', 'Virtual', 'In person'].map((f) => deskOption('data-filter-format', f, f, state.formatFilter === f)).join('')}
         </div>
-        <div class="desk-filter-block">
+        <div class="desk-filter-block desk-inline">
           <h3 class="desk-filter-title">Minimum rating</h3>
           ${[['all', 'Any'], ['4', '★ 4+'], ['5', '★ 5']].map(([v, l]) => deskOption('data-filter-rating', v, l, state.minRating === v)).join('')}
         </div>
-        <div class="desk-filter-block">
+        <div class="desk-filter-block desk-inline">
           <h3 class="desk-filter-title">Sort by</h3>
           ${[['recommended', 'Featured'], ['rating', 'Highest rated']].map(([v, l]) => deskOption('data-sort-by', v, l, state.sortBy === v)).join('')}
         </div>
