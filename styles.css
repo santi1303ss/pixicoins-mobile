@@ -2462,3 +2462,34 @@ video {
   .screen-root[data-screen="my-services"] .service-card-body { flex: 1 1 0; min-width: 0; }
   .screen-root[data-screen="my-services"] .my-service-actions { max-width: 360px; }
 }
+
+/* ===== Secondary screens: same page system as Home ===== */
+@media (min-width: 900px) {
+  .screen-root.medium-view > .top-header,
+  .screen-root.narrow-view:not(.auth-view) > .top-header { padding: 0; min-height: 0; border: 0; background: none; gap: 12px; align-items: center; justify-content: flex-start; }
+  .screen-root > .top-header .top-header-title { font-size: 32px; line-height: 1.2; font-weight: 700; }
+  .screen-root > .top-header .icon-btn { order: -1; }
+
+  /* Wallet & reputation: summary left, list right (list scrolls alone) */
+  .screen-root[data-screen="wallet"], .screen-root[data-screen="reputation"] {
+    --w: 1200px; overflow: hidden; display: grid; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 32px; row-gap: 16px; align-content: start; align-items: start;
+  }
+  .screen-root[data-screen="wallet"] > *, .screen-root[data-screen="reputation"] > * { grid-column: 1; }
+  .screen-root[data-screen="wallet"] > .top-header, .screen-root[data-screen="reputation"] > .top-header { grid-column: 1 / -1; }
+  .screen-root[data-screen="wallet"] > h2.t-h2, .screen-root[data-screen="reputation"] > h2.t-h2 { grid-column: 2; grid-row: 2; }
+  .screen-root[data-screen="wallet"] > .field-group, .screen-root[data-screen="reputation"] > .field-group {
+    grid-column: 2; grid-row: 3 / span 3; display: flex; flex-direction: column; align-self: stretch; overflow-y: auto; min-height: 0; padding-right: 6px;
+  }
+  .screen-root[data-screen="wallet"] .field-group, .screen-root[data-screen="reputation"] .field-group { grid-template-columns: none; }
+  .screen-root[data-screen="wallet"] > .balance-hero, .screen-root[data-screen="reputation"] > .balance-hero { grid-row: 2 / span 1; }
+
+  /* Settings: cards in two columns */
+  .screen-root[data-screen="settings"] { --w: 960px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-content: start; }
+  .screen-root[data-screen="settings"] > .top-header, .screen-root[data-screen="settings"] > .btn-stack { grid-column: 1 / -1; }
+  .screen-root[data-screen="settings"] > .btn-stack { max-width: 320px; }
+
+  /* Preferences: wide, four-column option tiles */
+  .screen-root[data-screen="preferences"] { --w: 960px; }
+  .screen-root[data-screen="preferences"] .choice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
