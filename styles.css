@@ -2781,3 +2781,4 @@ video {
 .pc { align-items: baseline; gap: 0.22em; }
 .coin-mini { width: 0.74em; height: 0.74em; display: inline-block; }
 .coin-mini { width: 0.9em; height: 0.9em; margin-bottom: -0.04em; }
+.coin-mini { margin-bottom: 0.1em; }
