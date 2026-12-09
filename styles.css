@@ -2333,3 +2333,22 @@ video {
   .desk-filter-block.desk-inline .desk-option[aria-pressed="true"] { border-color: var(--color-primary); }
   .desk-option { min-height: 32px; }
 }
+
+@media (min-width: 900px) {
+  /* Horizontal list cards: more rows visible, image beside the info */
+  .screen-root[data-screen="services"] > .services-grid { grid-template-columns: 1fr; gap: 12px; }
+  .screen-root[data-screen="services"] .service-card { flex-direction: row; }
+  .screen-root[data-screen="services"] .service-card .service-visual,
+  .screen-root[data-screen="services"] .service-card > img { width: 200px; height: auto; min-height: 100%; flex: 0 0 200px; border-radius: 0; }
+  .screen-root[data-screen="services"] .service-card-body { flex: 1; min-width: 0; padding: 12px 16px; gap: 6px; }
+  .screen-root[data-screen="services"] .service-card-foot { justify-content: space-between; align-items: center; }
+  .screen-root[data-screen="services"] .service-meta-right { display: flex; align-items: center; gap: 12px; text-align: right; }
+  .screen-root[data-screen="services"] .service-meta-right .t-sm { display: none; }
+  .desk-filter-block { gap: 0; }
+  .desk-filter-title { margin-bottom: 6px; }
+  .desk-option { min-height: 30px; }
+  .screen-root[data-screen="services"] > .desk-filters { gap: 12px; padding: 14px; }
+}
+@media (min-width: 1500px) {
+  .screen-root[data-screen="services"] > .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
