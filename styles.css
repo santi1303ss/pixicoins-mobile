@@ -2394,3 +2394,8 @@ video {
   .screen-root[data-screen="create"] .upload-dropzone .t-sm { display: none; }
   .screen-root[data-screen="activity"] .segmented { display: none; }
 }
+
+@media (min-width: 900px) {
+  .screen-root[data-screen="services"] > .search-box { grid-column: 2; grid-row: 2; }
+  .screen-root[data-screen="services"] > .desk-rail { grid-column: 3; grid-row: 2 / span 2; }
+}
