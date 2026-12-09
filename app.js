@@ -1290,8 +1290,32 @@ function render() {
         </div>`;
     };
 
+    const earnings = state.providingSessions.length * PIXICOINS_PER_HOUR;
+    const actOpt = (v, label, n) => `<button type="button" class="desk-option" data-activity-filter="${v}" aria-pressed="${state.activityFilter === v}"><span>${label}</span><span class="desk-count">${n}</span></button>`;
     html = `
-      <div>
+      <div class="desk-head">
+        <div>
+          <h1 class="t-h1">Activity</h1>
+          <p class="eyebrow">Upcoming bookings and completed sessions</p>
+        </div>
+      </div>
+      <section class="desk-filters" aria-label="Filter activity">
+        <div class="desk-filter-block">
+          <h3 class="desk-filter-title">Show</h3>
+          ${actOpt('All', 'All', state.bookings.length)}${actOpt('Upcoming', 'Upcoming', upcoming.length)}${actOpt('Past', 'Past', past.length)}
+        </div>
+      </section>
+      <aside class="desk-rail" aria-label="Providing">
+        <div class="rail-card">
+          <h3 class="rail-title">Providing (${state.providingSessions.length})</h3>
+          ${
+            state.providingSessions.length
+              ? state.providingSessions.map((ps) => `<div class="rail-item"><p class="t-sm-strong">${escapeHtml(ps.student)}</p><p class="t-sm">${escapeHtml(ps.detail)}</p><p class="t-sm t-accent">+8 PC when completed</p></div>`).join('') + `<p class="t-sm-strong">Pending earnings: +${earnings} PC</p>`
+              : '<p class="t-sm">Accepted requests for your services will show here.</p>'
+          }
+        </div>
+      </aside>
+      <div class="mobile-greeting-title">
         <h1 class="t-h1">Activity</h1>
         <p class="t-sm">Upcoming bookings and completed sessions</p>
       </div>
@@ -1317,7 +1341,7 @@ function render() {
         }
         ${
           showUpcoming && state.providingSessions.length
-            ? `<div class="field-group" style="gap:10px;">
+            ? `<div class="field-group providing-inline" style="gap:10px;">
                  <h2 class="t-h2">Providing (${state.providingSessions.length})</h2>
                  <div class="activity-grid">
                    ${state.providingSessions
@@ -1514,21 +1538,35 @@ function render() {
   } else if (s === 'my-services') {
     const pendingCount = state.incomingRequests.filter((r) => !r.accepted).length;
     html = `
-      <div class="brand-row">
+      <div class="desk-head">
+        <div>
+          <h1 class="t-h1">My services</h1>
+          <p class="eyebrow">${state.myServices.length} published · Share a skill</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-compact" data-action="new-service" style="width:auto;">+ New service</button>
+      </div>
+      <aside class="desk-rail" aria-label="Requests">
+        <button type="button" class="rail-card rail-balance" data-go="requests">
+          <span class="rail-label">Incoming requests</span>
+          <span class="rail-balance-row"><span><strong>${pendingCount}</strong> pending</span><span aria-hidden="true">›</span></span>
+          <span class="t-sm">Accept requests and earn 8 PixiCoins per hour</span>
+        </button>
+      </aside>
+      <div class="brand-row mobile-greeting">
         <div>
           <h1 class="t-h1">My services</h1>
           <p class="t-sm">Share a skill · 1 hour = 8 PixiCoins</p>
         </div>
         <button type="button" class="btn btn-primary btn-compact" data-action="new-service" style="width:auto;">+ New</button>
       </div>
-      <button type="button" class="list-row list-row-accent" data-go="requests">
+      <button type="button" class="list-row list-row-accent mobile-foryou" data-go="requests">
         <div>
           <p class="t-body-strong t-accent">Incoming requests (${pendingCount} pending)</p>
           <p class="t-sm">Accept requests and earn 8 PixiCoins per hour</p>
         </div>
         <span class="t-body-strong t-accent" aria-hidden="true">›</span>
       </button>
-      <div class="brand-row">
+      <div class="brand-row mobile-foryou">
         <h2 class="t-h2">Your services (${state.myServices.length})</h2>
       </div>
       <div class="services-grid">
@@ -1832,6 +1870,12 @@ function render() {
         <span class="chevron" aria-hidden="true">›</span>
       </button>`;
     html = `
+      <div class="desk-head">
+        <div>
+          <h1 class="t-h1">My profile</h1>
+          <p class="eyebrow">Account, reviews and support</p>
+        </div>
+      </div>
       <h1 class="profile-header-title">My profile</h1>
       <div class="profile-identity-wrap">
         <button type="button" class="profile-identity" data-go="profile-details" style="width:100%;" aria-label="View profile details">
