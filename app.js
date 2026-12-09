@@ -855,7 +855,7 @@ function renderProfilePane() {
     </section>`;
 }
 
-const BIO_MAX_WORDS = 20;
+const BIO_MAX_WORDS = 8;
 
 function limitWords(text, max = BIO_MAX_WORDS) {
   const words = [...text.matchAll(/\S+/g)];
@@ -2423,8 +2423,8 @@ function bindScreenEvents() {
   const bioEdit = document.getElementById('bio-edit');
   if (bioEdit) {
     const clean = () => {
-      let v = bioEdit.innerText.replace(/\r/g, '');
-      const limited = limitWords(v.split('\n').slice(0, 3).join('\n'));
+      let v = bioEdit.innerText;
+      const limited = limitWords(v.replace(/\s*[\r\n]+\s*/g, ' '));
       if (limited !== v) {
         bioEdit.textContent = limited;
         const r = document.createRange();
@@ -2438,9 +2438,10 @@ function bindScreenEvents() {
       state.user.bio = limited.trim();
     };
     bioEdit.addEventListener('input', clean);
+    bioEdit.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
     bioEdit.addEventListener('paste', (e) => {
       e.preventDefault();
-      document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+      document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s*[\r\n]+\s*/g, ' '));
     });
     bioEdit.addEventListener('blur', () => { clean(); saveState(); });
   }
@@ -2451,9 +2452,9 @@ function bindScreenEvents() {
     const counter = document.getElementById('onboarding-bio-count');
     const fit = () => { bioInput.style.height = 'auto'; bioInput.style.height = bioInput.scrollHeight + 'px'; };
     fit();
+    bioInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
     bioInput.addEventListener('input', () => {
-      let v = bioInput.value.split('\n').slice(0, 3).join('\n');
-      v = limitWords(v);
+      let v = limitWords(bioInput.value.replace(/\s*[\r\n]+\s*/g, ' '));
       if (v !== bioInput.value) bioInput.value = v;
       if (counter && id === 'onboarding-bio') counter.textContent = `${countWords(v)}/${BIO_MAX_WORDS} words`;
       state.user.bio = v.trim();
