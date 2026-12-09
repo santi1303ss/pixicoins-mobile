@@ -2575,3 +2575,6 @@ video {
 .bio-bubble:not(:empty) { border-color: var(--color-outline); background: var(--color-surface); }
 .bio-bubble:empty::before { content: attr(data-placeholder); color: var(--color-text-secondary); }
 .bio-bubble:focus, .bio-bubble:focus-visible { outline: none; box-shadow: none; }
+
+.bio-bubble { border-radius: 0; padding: 6px 4px; border-left: 0 !important; border-right: 0 !important; }
+.bio-bubble:not(:empty) { background: transparent; border-top-color: var(--color-outline); border-bottom-color: var(--color-outline); }
