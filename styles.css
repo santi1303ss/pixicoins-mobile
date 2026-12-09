@@ -2667,3 +2667,15 @@ video {
 }
 
 .rate-info, .rate-panel { display: contents; }
+
+/* Responsive fixes found in device emulation */
+.req-rows.desk-only { display: none; }
+@media (min-width: 900px) { .req-rows.desk-only { display: flex; } }
+.search-row { min-width: 0; }
+.search-row .search-box { min-width: 0; }
+.search-row .search-box input { min-width: 0; width: 100%; }
+.chat-send-btn { flex-shrink: 0; }
+@media (min-width: 600px) and (max-width: 899px) {
+  .profile-menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .profile-menu-list .profile-menu-row { border: 1px solid var(--color-outline); border-radius: var(--radius-lg); background: var(--color-surface-raised); padding: 14px; }
+}
