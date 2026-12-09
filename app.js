@@ -661,6 +661,9 @@ function updateNavChrome() {
   rootEl.classList.toggle('narrow-view', ['start', 'login', 'signup', 'onboarding', 'welcome', 'create', 'preview-service', 'published', 'booking', 'booking-confirmed', 'insufficient', 'accepted', 'rate', 'rated'].includes(state.screen));
   rootEl.classList.toggle('medium-view', ['profile', 'settings', 'wallet', 'reputation', 'help', 'profile-details', 'user-profile', 'preferences', 'rewards', 'requests', 'chat', 'session'].includes(state.screen));
   rootEl.classList.toggle('detail-view', state.screen === 'detail');
+  rootEl.classList.toggle('auth-view', authScreens.includes(state.screen));
+  rootEl.dataset.screen = state.screen;
+  document.getElementById('app').classList.toggle('auth-mode', authScreens.includes(state.screen));
 
   desktopBalanceEl.textContent = `${state.user.balance} PixiCoin${state.user.balance === 1 ? '' : 's'}`;
 
