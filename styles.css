@@ -2379,3 +2379,12 @@ video {
   .start-hero-mobile { display: none; }
   .bottom-cta-dock { margin-top: 0; }
 }
+
+@media (min-width: 900px) {
+  .screen-root.auth-view .auth-main { justify-content: flex-start; }
+  .screen-root.auth-view .auth-main > :first-child { margin-top: auto; }
+  .screen-root.auth-view .auth-main > :last-child { margin-bottom: auto; }
+  .screen-root.auth-view[data-screen="onboarding"] .auth-main > h2.t-h2,
+  .screen-root.auth-view[data-screen="onboarding"] .auth-main .accent-card { display: none; }
+  .screen-root.auth-view .auth-main > .btn-stack { margin-top: 16px; }
+}

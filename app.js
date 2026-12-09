@@ -711,7 +711,19 @@ function updateNavChrome() {
   });
 }
 
-function authAsideHtml() {
+function authAsideHtml(variant) {
+  if (variant === 'onboarding') {
+    return `
+      <aside class="auth-aside" aria-hidden="true">
+        <p class="eyebrow">Step 2 of 2</p>
+        <h2 class="t-display">Make it yours.</h2>
+        <p class="t-body t-muted">Your picks tune the services you see first. Change them anytime in My profile.</p>
+        <ul class="auth-steps auth-notes">
+          <li><span>✓</span><div><p class="t-body-strong">Learn</p><p class="t-sm">Categories you want help with.</p></div></li>
+          <li><span>✓</span><div><p class="t-body-strong">Share</p><p class="t-sm">Skills you can offer. Add your own if it is missing.</p></div></li>
+        </ul>
+      </aside>`;
+  }
   return `
       <aside class="auth-aside" aria-hidden="true">
         <p class="eyebrow">Your talent has value</p>
@@ -830,7 +842,7 @@ function render() {
       return `<button type="button" class="choice-tile" ${attr}="${escapeHtml(t)}" aria-pressed="${active}"><span>${escapeHtml(t)}</span><span aria-hidden="true">${active ? '✓' : ''}</span></button>`;
     };
     html = `
-      ${authAsideHtml()}
+      ${authAsideHtml('onboarding')}
       <div class="auth-main">
       <div class="auth-brand">
         <h1 class="t-h1">Your preferences</h1>
