@@ -1006,17 +1006,43 @@ a:focus-visible {
 }
 
 .balance-hero-coin {
-  width: 48px;
+  width: 64px;
   height: 48px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-primary);
-  color: #FFFFFF;
-  font-weight: 700;
-  font-size: var(--text-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.balance-hero-coin .coin-svg {
+  width: 64px;
+  height: 48px;
+}
+
+.profile-identity-wrap {
+  position: relative;
+}
+
+.avatar-edit-badge {
+  position: absolute;
+  top: 56px;
+  left: calc(50% + 18px);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border: 2px solid var(--color-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.avatar-edit-badge:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* Service Grid & Card (~40% visual area) */
@@ -1839,3 +1865,65 @@ a:focus-visible {
 @media (min-width: 744px) { .desktop-only { display: flex; } }
 
 [hidden] { display: none !important; }
+
+/* ===== Responsive refinements (small phone / tablet / wide desktop) ===== */
+
+/* Small phones */
+@media (max-width: 360px) {
+  .screen-root {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .choice-tile {
+    padding: 10px 12px;
+  }
+
+  .my-service-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Tablet: keep the bottom nav aligned with the 744px content column */
+@media (min-width: 744px) and (max-width: 1127px) {
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    width: 100%;
+    max-width: 744px;
+    transform: translateX(-50%);
+    border-left: 1px solid var(--color-outline);
+    border-right: 1px solid var(--color-outline);
+  }
+
+  .detail-layout {
+    gap: 24px;
+  }
+
+  .choice-grid {
+    gap: 12px;
+  }
+}
+
+/* Desktop: use the extra width for lists and grids */
+@media (min-width: 1128px) {
+  .activity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+/* Wide desktop */
+@media (min-width: 1440px) {
+  .screen-root {
+    max-width: 1360px;
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .screen-root.detail-view {
+    max-width: 1180px;
+  }
+}

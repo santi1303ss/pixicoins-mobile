@@ -388,7 +388,13 @@ const PROVIDER_AVATARS = {
   'Mateo Silva': 'assets/avatar-mateo.jpg',
 };
 
+const COIN_ICON = '<svg class="coin-svg" width="64" height="48" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="31" cy="11" r="9" fill="#0A43C2" stroke="#82ADFF" stroke-width="1.5"/><circle cx="31" cy="11" r="6.3" fill="none" stroke="#82ADFF" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(31 11) scale(0.37) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#FFFFFF"/><circle cx="18" cy="29" r="12" fill="#0A43C2" stroke="#82ADFF" stroke-width="2"/><circle cx="18" cy="29" r="8.4" fill="none" stroke="#82ADFF" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(18 29) scale(0.5) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#FFFFFF"/><circle cx="40" cy="30" r="15" fill="#145AF2" stroke="#82ADFF" stroke-width="2.5"/><circle cx="40" cy="30" r="10.5" fill="none" stroke="#82ADFF" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(40 30) scale(0.62) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#FFFFFF"/></svg>';
+const CAMERA_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+
 function renderAvatarContent(name, initials) {
+  if (state.user && state.user.photo && name === state.user.name) {
+    return `<img class="avatar-img" src="${state.user.photo}" alt="" />`;
+  }
   const src = PROVIDER_AVATARS[name];
   if (src) {
     return `<img class="avatar-img" src="${src}" alt="" />`;
@@ -783,7 +789,11 @@ function render() {
       </div>
       <div class="field-group" style="gap:10px;">
         <p class="t-body-strong">What skills can you share with campus?</p>
-        <div class="choice-grid">${SHARE_OPTIONS.map((t) => tile(t, state.user.shareSkills, 'data-toggle-share')).join('')}</div>
+        <div class="choice-grid">${(state.user.shareSkillOptions || SHARE_OPTIONS).map((t) => tile(t, state.user.shareSkills, 'data-toggle-share')).join('')}</div>
+        <div class="custom-slot-row">
+          <input type="text" id="custom-skill-input" class="field-input" placeholder="Add another skill (e.g. Photography)" aria-label="Add custom skill" />
+          <button type="button" class="btn btn-outline btn-compact" data-action="add-custom-skill">+ Add</button>
+        </div>
       </div>
       <div class="accent-card">
         <p class="t-sm-strong t-accent">PixiCoins work for all campus services</p>
@@ -852,7 +862,7 @@ function render() {
           <span class="hero-card-value"><strong>${state.user.balance}</strong> PixiCoin${state.user.balance === 1 ? '' : 's'}</span>
           <span class="hero-card-sub">Invest in your knowledge.</span>
         </span>
-        <span class="balance-hero-coin" aria-hidden="true">PC</span>
+        <span class="balance-hero-coin" aria-hidden="true">${COIN_ICON}</span>
       </button>
       <div class="search-box search-box-lg">
         ${ICONS.search}
@@ -1671,11 +1681,15 @@ function render() {
       </button>`;
     html = `
       <h1 class="profile-header-title">My profile</h1>
-      <button type="button" class="profile-identity" data-go="profile-details" style="width:100%;" aria-label="View profile details">
-        <span class="profile-avatar-lg" aria-hidden="true">${renderAvatarContent(state.user.name, getInitials(state.user.name))}</span>
-        <p class="t-h2" style="font-weight:700;margin:0;">${escapeHtml(state.user.name || 'Your name')}</p>
-        <p class="t-sm">${escapeHtml(state.user.email)}</p>
-      </button>
+      <div class="profile-identity-wrap">
+        <button type="button" class="profile-identity" data-go="profile-details" style="width:100%;" aria-label="View profile details">
+          <span class="profile-avatar-lg" aria-hidden="true">${renderAvatarContent(state.user.name, getInitials(state.user.name))}</span>
+          <p class="t-h2" style="font-weight:700;margin:0;">${escapeHtml(state.user.name || 'Your name')}</p>
+          <p class="t-sm">${escapeHtml(state.user.email)}</p>
+        </button>
+        <button type="button" class="avatar-edit-badge" data-action="change-photo" aria-label="Change profile photo">${CAMERA_ICON}</button>
+        <input type="file" id="profile-photo-input" accept="image/*" hidden />
+      </div>
       <div class="profile-stats-card">
         <button type="button" class="profile-stat-btn" data-go="activity">
           <span class="profile-stat-value">${state.bookings.length}</span>
@@ -1816,7 +1830,7 @@ function render() {
           <p class="balance-hero-title">${state.user.balance} PixiCoin${state.user.balance === 1 ? '' : 's'}</p>
           <p class="balance-hero-sub">1 hour of service = 8 PixiCoins</p>
         </div>
-        <span class="balance-hero-coin">PC</span>
+        <span class="balance-hero-coin" aria-hidden="true">${COIN_ICON}</span>
       </div>
       <h2 class="t-h2">Exchange history</h2>
       <div class="field-group" style="gap:10px;">
@@ -2916,6 +2930,46 @@ function bindScreenEvents() {
         e.preventDefault();
         addCustomSkill();
       }
+    });
+  }
+
+  const changePhotoBtn = rootEl.querySelector('[data-action="change-photo"]');
+  const photoInput = document.getElementById('profile-photo-input');
+  if (changePhotoBtn && photoInput) {
+    changePhotoBtn.addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (JPG or PNG)');
+        photoInput.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Image must be 5 MB or smaller');
+        photoInput.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          // Downscale to a 256px square (center crop) so it fits in localStorage
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const side = Math.min(img.width, img.height);
+          canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          state.user.photo = canvas.toDataURL('image/jpeg', 0.85);
+          showToast('Profile photo updated');
+          render();
+        };
+        img.onerror = () => showToast('Could not read image file. Try another photo.');
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = () => showToast('Could not read image file. Try another photo.');
+      reader.readAsDataURL(file);
     });
   }
 
