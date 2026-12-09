@@ -2535,3 +2535,8 @@ video {
   .pane-body .choice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pane-list { display: grid; grid-template-columns: 1fr; }
 }
+
+.profile-bio-input { width: 100%; resize: none; overflow: hidden; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--color-text); font: inherit; font-size: var(--text-sm); line-height: 1.5; text-align: center; padding: 6px 4px; outline: none; transition: border-color var(--duration-fast) var(--ease-out); }
+.profile-bio-input::placeholder { color: var(--color-text-secondary); }
+.profile-bio-input:hover, .profile-bio-input:focus { border-bottom-color: var(--color-outline); }
+.profile-bio-input:focus { border-bottom-color: var(--color-primary); }

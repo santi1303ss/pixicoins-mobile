@@ -833,23 +833,7 @@ function renderProfilePane() {
 }
 
 function renderBioCard() {
-  const bio = (state.user.bio || '').trim();
-  if (state.bioEditing) {
-    return `
-      <div class="profile-bio surface-card" style="gap:10px;">
-        <label class="field-label" for="bio-input">Biography</label>
-        <textarea class="field-textarea" id="bio-input" maxlength="200" placeholder="Tell the community about yourself, your studies and what you love to teach...">${escapeHtml(bio)}</textarea>
-        <div class="choice-grid">
-          <button type="button" class="btn btn-outline btn-compact" data-action="cancel-bio">Cancel</button>
-          <button type="button" class="btn btn-primary btn-compact" data-action="save-bio">Save</button>
-        </div>
-      </div>`;
-  }
-  return `
-    <div class="profile-bio surface-card" style="gap:6px;">
-      <div class="brand-row"><span class="field-label">Biography</span><button type="button" class="text-link" data-action="edit-bio">${bio ? 'Edit' : 'Add'}</button></div>
-      <p class="t-sm ${bio ? '' : 't-muted'}">${bio ? escapeHtml(bio) : 'Add a short biography so the community can get to know you.'}</p>
-    </div>`;
+  return `<textarea class="profile-bio-input" id="bio-input" rows="2" maxlength="200" aria-label="Biography" placeholder="Tell us something about you…">${escapeHtml((state.user.bio || '').trim())}</textarea>`;
 }
 
 function render() {
@@ -2394,14 +2378,16 @@ function bindScreenEvents() {
       render();
     });
   });
-  rootEl.querySelector('[data-action="edit-bio"]')?.addEventListener('click', () => { state.bioEditing = true; render(); document.getElementById('bio-input')?.focus(); });
-  rootEl.querySelector('[data-action="cancel-bio"]')?.addEventListener('click', () => { state.bioEditing = false; render(); });
-  rootEl.querySelector('[data-action="save-bio"]')?.addEventListener('click', () => {
-    state.user.bio = document.getElementById('bio-input').value.trim().slice(0, 200);
-    state.bioEditing = false;
-    showToast('Biography updated');
-    render();
-  });
+  const bioInput = document.getElementById('bio-input');
+  if (bioInput) {
+    const fit = () => { bioInput.style.height = 'auto'; bioInput.style.height = bioInput.scrollHeight + 'px'; };
+    fit();
+    bioInput.addEventListener('input', fit);
+    bioInput.addEventListener('blur', () => {
+      state.user.bio = bioInput.value.trim().slice(0, 200);
+      saveState();
+    });
+  }
 
   rootEl.querySelectorAll('[data-back]').forEach((el) => {
     el.addEventListener('click', () => goBack(el.getAttribute('data-back')));
