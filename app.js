@@ -1584,9 +1584,12 @@ function render() {
     ];
     html = `
       ${renderTopHeader(bk.provider, 'activity')}
-      <div class="surface-card">
-        <p class="t-body-strong">${escapeHtml(bk.title)}</p>
-        <p class="t-sm">${escapeHtml(bk.slot)} · ${escapeHtml(bk.format)} · 8 PixiCoins</p>
+      <div class="chat-side">
+        <div class="surface-card">
+          <p class="t-body-strong">${escapeHtml(bk.title)}</p>
+          <p class="t-sm">${escapeHtml(bk.slot)} · ${escapeHtml(bk.format)} · 8 PixiCoins</p>
+        </div>
+        <button type="button" class="btn btn-primary desk-only" data-open-session="${bk.id}">Go to ${bk.format === 'Virtual' ? 'virtual' : 'in-person'} session</button>
       </div>
       <div class="chat-thread">
         ${messages
@@ -1610,7 +1613,7 @@ function render() {
             </svg>
           </button>
         </div>
-        <button type="button" class="btn btn-primary" data-open-session="${bk.id}">Go to ${bk.format === 'Virtual' ? 'virtual' : 'in-person'} session</button>
+        <button type="button" class="btn btn-primary chat-session-mobile" data-open-session="${bk.id}">Go to ${bk.format === 'Virtual' ? 'virtual' : 'in-person'} session</button>
       </form>
     `;
   } else if (s === 'session') {
@@ -1674,7 +1677,7 @@ function render() {
     const providerInitials = bk.provider.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
     html = `
       ${renderTopHeader('Rate the service', 'session')}
-      <div class="field-group" style="gap:4px;">
+      <div class="field-group rate-intro" style="gap:4px;">
         <h1 class="t-h1">How was your service?</h1>
         <p class="t-sm">You can only rate a service you received.</p>
       </div>
@@ -1688,7 +1691,7 @@ function render() {
           </div>
         </div>
       </div>
-      <div class="field-group" style="gap:10px;margin-top:4px;">
+      <div class="field-group rate-stars" style="gap:10px;margin-top:4px;">
         <h3 class="t-body-strong">Your rating</h3>
         <div class="stars-row" role="group" aria-label="Select 1 to 5 stars">
           ${[1, 2, 3, 4, 5]
@@ -1704,15 +1707,15 @@ function render() {
         </div>
         <p class="t-sm">${state.ratingStars ? `${state.ratingStars} star${state.ratingStars > 1 ? 's' : ''} selected` : 'Select 1 to 5 stars to continue.'}</p>
       </div>
-      <div class="field-group" style="gap:8px;margin-top:4px;">
+      <div class="field-group rate-comment" style="gap:8px;margin-top:4px;">
         <label class="field-label" for="rating-comment">Optional feedback</label>
         <textarea class="field-textarea" id="rating-comment" placeholder="Share how the session helped you...">${escapeHtml(state.ratingComment)}</textarea>
       </div>
+      <div class="accent-card rate-note">
+        <p class="t-sm-strong">Exchange confirmation</p>
+        <p class="t-sm">When you confirm, 1 reserved PixiCoin is transferred to ${escapeHtml(bk.provider)}.</p>
+      </div>
       <div class="bottom-cta-dock">
-        <div class="accent-card">
-          <p class="t-sm-strong">Exchange confirmation</p>
-          <p class="t-sm">When you confirm, 1 reserved PixiCoin is transferred to ${escapeHtml(bk.provider)}.</p>
-        </div>
         <button type="button" class="btn btn-primary" data-action="submit-rating" ${state.ratingStars === 0 ? 'disabled' : ''}>Confirm service and submit rating</button>
       </div>
     `;

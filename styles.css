@@ -2634,3 +2634,38 @@ video {
   .screen-root[data-screen="my-services"] > .desk-rail { grid-column: 3; align-self: start; }
   .screen-root[data-screen="my-services"] .rail-item .choice-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 }
+
+.chat-side { display: flex; flex-direction: column; gap: var(--space-base); }
+@media (min-width: 900px) {
+  .chat-session-mobile { display: none; }
+  .chat-side .desk-only { display: flex; }
+
+  /* Chat: conversation details left, thread (own scroll) + composer right */
+  .screen-root[data-screen="chat"] {
+    --w: 1200px; overflow: hidden; display: grid; grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 32px; row-gap: 16px; align-content: stretch;
+  }
+  .screen-root[data-screen="chat"] > .top-header { grid-column: 1 / -1; }
+  .screen-root[data-screen="chat"] > .chat-side { grid-column: 1; grid-row: 2 / span 2; align-self: start; }
+  .screen-root[data-screen="chat"] > .chat-thread { grid-column: 2; grid-row: 2; overflow-y: auto; min-height: 0; padding: 16px; border: 1px solid var(--color-outline); border-radius: var(--radius-lg); background: var(--color-surface-raised); justify-content: flex-end; }
+  .screen-root[data-screen="chat"] > #chat-form { grid-column: 2; grid-row: 3; margin-top: 0 !important; }
+
+  /* Rate: context left, rating form right */
+  .screen-root[data-screen="rate"] {
+    --w: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; row-gap: 16px; align-content: start; align-items: start;
+  }
+  .screen-root[data-screen="rate"] > .top-header { grid-column: 1 / -1; }
+  .screen-root[data-screen="rate"] > .rate-intro { grid-column: 1; grid-row: 2; margin: 0; }
+  .screen-root[data-screen="rate"] > .surface-card { grid-column: 1; grid-row: 3; }
+  .screen-root[data-screen="rate"] > .rate-note { grid-column: 1; grid-row: 4; }
+  .screen-root[data-screen="rate"] > .rate-stars { grid-column: 2; grid-row: 2 / span 1; padding: 20px 20px 0; border: 1px solid var(--color-outline); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--color-surface-raised); margin: 0; }
+  .screen-root[data-screen="rate"] > .rate-comment { grid-column: 2; grid-row: 3; padding: 0 20px; border-left: 1px solid var(--color-outline); border-right: 1px solid var(--color-outline); background: var(--color-surface-raised); margin: 0; }
+  .screen-root[data-screen="rate"] > .bottom-cta-dock { grid-column: 2; grid-row: 4; padding: 0 20px 20px; border: 1px solid var(--color-outline); border-top: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--color-surface-raised); }
+  .screen-root[data-screen="rate"] .field-textarea { min-height: 96px; }
+
+  /* Create: compact pills for category, tighter fields */
+  .screen-root[data-screen="create"] .choice-grid[aria-label="Service category"] { display: flex; flex-wrap: wrap; gap: 8px; }
+  .screen-root[data-screen="create"] .choice-grid[aria-label="Service category"] .choice-tile { width: auto; min-height: 36px; padding: 0 14px; gap: 8px; border-radius: var(--radius-full); font-size: var(--text-sm); }
+  .screen-root[data-screen="create"] #create-desc { min-height: 84px; }
+  .screen-root[data-screen="create"] > form { gap: 12px !important; }
+}
