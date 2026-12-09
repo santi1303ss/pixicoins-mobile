@@ -2769,30 +2769,8 @@ video {
 [data-contrast] :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 [data-contrast] .t-sm, [data-contrast] .t-body { opacity: 1; }
 
-/* Coin-priced amounts: "8 🪙" */
-.pc { display: inline-flex; align-items: center; gap: 0.25em; white-space: nowrap; vertical-align: baseline; }
-.coin-mini { width: 1.1em; height: 1.1em; flex: none; position: relative; top: 0.06em; }
 
-/* Number and coin share the same vertical center */
-.pc { align-items: center; line-height: 1; vertical-align: middle; }
-.coin-mini { top: 0; position: static; display: block; }
 
-/* Coin height = digit height, sitting on the baseline (same top and bottom edge as the number) */
-.pc { align-items: baseline; gap: 0.22em; }
-.coin-mini { width: 0.74em; height: 0.74em; display: inline-block; }
-.coin-mini { width: 0.9em; height: 0.9em; margin-bottom: -0.04em; }
-.coin-mini { margin-bottom: 0.1em; }
-.coin-mini { width: 1.1em; height: 1.1em; margin-bottom: -0.17em; }
-.coin-mini { width: 1.35em; height: 1.35em; margin-bottom: -0.3em; }
-.coin-mini { width: 1.7em; height: 1.7em; margin-bottom: -0.48em; }
-.coin-mini { width: 2.4em; height: 2.4em; margin-bottom: -0.83em; }
-.pc { gap: 0.15em; }
-.coin-mini { width: 2.8em !important; height: 2.8em !important; margin-bottom: -1em; }
-.coin-mini { width: 1.6em !important; height: 1.6em !important; margin-bottom: -0.55em; }
-.pc { gap: 0.35em; }
-.coin-mini { width: 1.3em !important; height: 1.3em !important; margin-bottom: -0.5em; }
-.coin-mini { width: 1.15em !important; height: 1.15em !important; margin-bottom: -0.5em; }
-.coin-mini { width: 1em !important; height: 1em !important; margin-bottom: -0.4em; }
-.coin-mini { width: 0.85em !important; height: 0.85em !important; margin-bottom: -0.3em; }
-.coin-mini { width: 0.65em !important; height: 0.65em !important; margin-bottom: -0.15em; }
-.coin-mini { width: 0.35em !important; height: 0.35em !important; margin-bottom: 0.12em; }
+/* Coin-priced amounts: number + coin */
+.pc { display: inline-flex; align-items: baseline; gap: 0.35em; line-height: 1; white-space: nowrap; }
+.coin-mini { width: 0.75em; height: 0.75em; flex: none; display: inline-block; margin-bottom: 0.05em; }
