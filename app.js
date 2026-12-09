@@ -733,7 +733,7 @@ function render() {
 
   if (s === 'start') {
     html = `
-      ${authAsideHtml()}
+      <aside class="auth-aside auth-aside-photo" aria-hidden="true">${renderStartHeroVisual()}</aside>
       <div class="auth-main">
       <div class="auth-brand">
         <div class="brand-lockup">
@@ -742,7 +742,7 @@ function render() {
         </div>
         <p class="eyebrow">Campus timebank · 1 hour = 8 PixiCoins</p>
       </div>
-      ${renderStartHeroVisual()}
+      <div class="start-hero-mobile">${renderStartHeroVisual()}</div>
       <div class="field-group" style="gap:10px;">
         <h1 class="t-display">Exchange skills with your campus community</h1>
         <p class="t-body t-muted">Offer what you know and request help from verified students.</p>
