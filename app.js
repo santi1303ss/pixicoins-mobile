@@ -1677,6 +1677,7 @@ function render() {
     const providerInitials = bk.provider.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
     html = `
       ${renderTopHeader('Rate the service', 'session')}
+      <div class="rate-info">
       <div class="field-group rate-intro" style="gap:4px;">
         <h1 class="t-h1">How was your service?</h1>
         <p class="t-sm">You can only rate a service you received.</p>
@@ -1691,6 +1692,12 @@ function render() {
           </div>
         </div>
       </div>
+      <div class="accent-card rate-note">
+        <p class="t-sm-strong">Exchange confirmation</p>
+        <p class="t-sm">When you confirm, 1 reserved PixiCoin is transferred to ${escapeHtml(bk.provider)}.</p>
+      </div>
+      </div>
+      <div class="rate-panel">
       <div class="field-group rate-stars" style="gap:10px;margin-top:4px;">
         <h3 class="t-body-strong">Your rating</h3>
         <div class="stars-row" role="group" aria-label="Select 1 to 5 stars">
@@ -1711,12 +1718,9 @@ function render() {
         <label class="field-label" for="rating-comment">Optional feedback</label>
         <textarea class="field-textarea" id="rating-comment" placeholder="Share how the session helped you...">${escapeHtml(state.ratingComment)}</textarea>
       </div>
-      <div class="accent-card rate-note">
-        <p class="t-sm-strong">Exchange confirmation</p>
-        <p class="t-sm">When you confirm, 1 reserved PixiCoin is transferred to ${escapeHtml(bk.provider)}.</p>
-      </div>
       <div class="bottom-cta-dock">
         <button type="button" class="btn btn-primary" data-action="submit-rating" ${state.ratingStars === 0 ? 'disabled' : ''}>Confirm service and submit rating</button>
+      </div>
       </div>
     `;
   } else if (s === 'rated') {
