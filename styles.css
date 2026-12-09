@@ -2737,3 +2737,6 @@ video {
   .profile-pane.is-menu .profile-menu-row .t-body-strong { font-size: 14px; }
   .profile-pane.is-menu .profile-menu-row .t-sm { font-size: 11.5px; }
 }
+
+/* Category chips always centered (falls back to start if they overflow) */
+.chip-row { justify-content: safe center; }
