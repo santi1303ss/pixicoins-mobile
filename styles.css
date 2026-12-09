@@ -238,7 +238,7 @@ a:focus-visible {
 }
 
 .t-rating {
-  color: var(--color-rating);
+  color: var(--color-star);
   font-weight: 600;
 }
 
@@ -1334,9 +1334,9 @@ a:focus-visible {
 }
 
 .star-btn.is-active {
-  border-color: var(--color-rating);
-  color: var(--color-rating);
-  background-color: rgba(153, 102, 0, 0.07);
+  border-color: var(--color-star);
+  color: var(--color-star);
+  background-color: rgba(245, 184, 0, 0.10);
 }
 
 .bottom-cta-dock {
