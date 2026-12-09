@@ -115,7 +115,10 @@ const state = {
     learnTopics: [],
     shareSkillOptions: SHARE_OPTIONS.slice(),
     shareSkills: [],
+    bio: '',
   },
+  profileTab: 'preferences',
+  bioEditing: false,
   searchQuery: '',
   activeCategory: 'All',
   filtersOpen: false,
@@ -728,6 +731,126 @@ document.addEventListener('input', (e) => {
   const el = document.querySelector(id === 'create-title' ? '[data-live-title]' : '[data-live-desc]');
   if (el) el.textContent = e.target.value || (id === 'create-title' ? 'Your service title' : 'Your description appears here.');
 });
+
+function isDesktopView() {
+  return window.matchMedia('(min-width: 900px)').matches;
+}
+
+function paneChoiceTiles(list, selected, attr) {
+  return list
+    .map((t) => {
+      const active = selected.includes(t);
+      return `<button type="button" class="choice-tile" ${attr}="${escapeHtml(t)}" aria-pressed="${active}"><span>${escapeHtml(t)}</span><span>${active ? '✓' : ''}</span></button>`;
+    })
+    .join('');
+}
+
+function renderProfilePane() {
+  const tab = state.profileTab;
+  const tabs = [
+    ['preferences', 'Preferences'],
+    ['reviews', 'My reviews'],
+    ['accessibility', 'Accessibility'],
+    ['help', 'Help and support'],
+  ];
+  let body = '';
+  if (tab === 'preferences') {
+    body = `
+      <div class="field-group" style="gap:10px;">
+        <h3 class="t-body-strong">Categories you want to learn</h3>
+        <div class="choice-grid">${paneChoiceTiles(LEARN_OPTIONS, state.user.learnTopics, 'data-toggle-learn')}</div>
+      </div>
+      <div class="field-group" style="gap:10px;">
+        <h3 class="t-body-strong">Skills you can share with campus</h3>
+        <div class="choice-grid">${paneChoiceTiles(state.user.shareSkillOptions, state.user.shareSkills, 'data-toggle-share')}</div>
+        <div class="custom-slot-row">
+          <input type="text" id="custom-skill-input" class="field-input" placeholder="Add another skill (e.g. Photography)" aria-label="Add custom skill" />
+          <button type="button" class="btn btn-outline btn-compact" data-action="add-custom-skill">+ Add</button>
+        </div>
+      </div>
+      <div><button type="button" class="btn btn-primary" style="width:auto;padding:0 28px;" data-action="save-preferences">Save preferences</button></div>`;
+  } else if (tab === 'reviews') {
+    body = `
+      <div class="balance-hero">
+        <div>
+          <p class="balance-hero-sub">${escapeHtml(firstName())} · Your services</p>
+          <p class="balance-hero-title">${getAverageReputation()} / 5</p>
+          <p class="balance-hero-highlight">★ ${state.reputationReviews.length} ratings from people who booked</p>
+        </div>
+      </div>
+      <div class="field-group pane-list" style="gap:10px;">
+        ${state.reputationReviews
+          .map(
+            (rev) => `
+          <div class="surface-card">
+            <div class="brand-row"><span class="t-body-strong">${escapeHtml(rev.author)}</span><span class="t-sm t-rating">★★★★★</span></div>
+            <p class="t-body">${escapeHtml(rev.quote)}</p>
+            <p class="t-sm">${escapeHtml(rev.context)}</p>
+          </div>`
+          )
+          .join('')}
+      </div>
+      <p class="t-sm">Here you only see the reviews you received. You cannot rate your own services.</p>`;
+  } else if (tab === 'accessibility') {
+    body = `
+      <div class="field-group" style="gap:10px;">
+        <h3 class="t-body-strong" id="lang-label">App language</h3>
+        <div class="segmented" role="group" aria-labelledby="lang-label">
+          <button type="button" class="segmented-btn" lang="en" aria-pressed="${state.lang !== 'es'}" data-set-lang="en"><span class="notranslate">English</span></button>
+          <button type="button" class="segmented-btn" lang="es" aria-pressed="${state.lang === 'es'}" data-set-lang="es"><span class="notranslate">Español</span></button>
+        </div>
+      </div>
+      <div class="field-group" style="gap:10px;">
+        <h3 class="t-body-strong">Appearance</h3>
+        <button type="button" class="list-row" role="switch" aria-checked="${state.theme === 'dark'}" data-action="toggle-theme">
+          <div>
+            <p class="t-body-strong">Dark mode</p>
+            <p class="t-sm">${state.theme === 'light' ? 'Light appearance is active' : 'Dark appearance is active'}</p>
+          </div>
+          <span class="ui-switch ${state.theme === 'dark' ? 'is-on' : ''}" aria-hidden="true"></span>
+        </button>
+      </div>`;
+  } else {
+    body = `
+      <div class="field-group pane-list" style="gap:10px;">
+        <div class="surface-card"><p class="t-body-strong">How does 1 hour = 8 PixiCoins work?</p><p class="t-sm">Every 60-minute session equals 8 PixiCoins, regardless of the category. You earn 8 PC by offering a service and use 8 PC to book one.</p></div>
+        <div class="surface-card"><p class="t-body-strong">When are PixiCoins transferred?</p><p class="t-sm">8 PixiCoins are reserved when you book and transferred only after you confirm you received the service.</p></div>
+        <div class="surface-card"><p class="t-body-strong">Who can leave a rating?</p><p class="t-sm">Only the student receiving the service can rate the session, keeping feedback fair and safe.</p></div>
+      </div>
+      <form id="help-form" class="field-group" style="gap:10px;" novalidate>
+        <label class="field-label" for="help-message">Need direct support?</label>
+        <textarea class="field-textarea" id="help-message" placeholder="Describe your question or issue with a booking..." required></textarea>
+        <div><button type="submit" class="btn btn-primary" style="width:auto;padding:0 28px;">Send message to campus support</button></div>
+      </form>`;
+  }
+  return `
+    <section class="profile-pane" aria-label="Profile section">
+      <div class="pane-tabs" role="tablist">
+        ${tabs.map(([k, l]) => `<button type="button" role="tab" class="pane-tab" data-profile-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}
+      </div>
+      <div class="pane-body">${body}</div>
+    </section>`;
+}
+
+function renderBioCard() {
+  const bio = (state.user.bio || '').trim();
+  if (state.bioEditing) {
+    return `
+      <div class="profile-bio surface-card" style="gap:10px;">
+        <label class="field-label" for="bio-input">Biography</label>
+        <textarea class="field-textarea" id="bio-input" maxlength="200" placeholder="Tell the community about yourself, your studies and what you love to teach...">${escapeHtml(bio)}</textarea>
+        <div class="choice-grid">
+          <button type="button" class="btn btn-outline btn-compact" data-action="cancel-bio">Cancel</button>
+          <button type="button" class="btn btn-primary btn-compact" data-action="save-bio">Save</button>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="profile-bio surface-card" style="gap:6px;">
+      <div class="brand-row"><span class="field-label">Biography</span><button type="button" class="text-link" data-action="edit-bio">${bio ? 'Edit' : 'Add'}</button></div>
+      <p class="t-sm ${bio ? '' : 't-muted'}">${bio ? escapeHtml(bio) : 'Add a short biography so the community can get to know you.'}</p>
+    </div>`;
+}
 
 function render() {
   updateNavChrome();
@@ -1846,7 +1969,7 @@ function render() {
     const reviews = state.reputationReviews;
     const avgRating = reviews.length ? (reviews.reduce((a, r) => a + r.stars, 0) / reviews.length).toFixed(1) : '–';
     const menuRow = (go, icon, title, sub) => `
-      <button type="button" class="profile-menu-row" data-go="${go}">
+      <button type="button" class="profile-menu-row" data-profile-tab="${go}">
         <div class="profile-menu-left">
           <span class="profile-icon-badge" aria-hidden="true">${icon}</span>
           <div><p class="t-body-strong">${title}</p><p class="t-sm">${sub}</p></div>
@@ -1884,10 +2007,11 @@ function render() {
           <span class="t-sm">PixiCoins</span>
         </button>
       </div>
+      ${renderBioCard()}
       <div class="profile-menu-list">
-        ${menuRow('settings', ICONS.settings, 'Preferences', 'Appearance, skills and account')}
-        ${menuRow('reputation', ICONS.star, 'My reviews', 'Your ratings and reviews')}
-        ${menuRow('activity', ICONS.calendar, 'My bookings', 'Upcoming sessions and your history')}
+        ${menuRow('preferences', ICONS.settings, 'Preferences', 'Topics and skills you share')}
+        ${menuRow('reviews', ICONS.star, 'My reviews', 'Your ratings and reviews')}
+        ${menuRow('accessibility', ICONS.users, 'Accessibility', 'Language and appearance')}
         ${menuRow('help', ICONS.users, 'Help and support', 'We are here to help')}
       </div>
       ${
@@ -1901,6 +2025,7 @@ function render() {
              </div>`
           : `<button type="button" class="btn btn-danger-outline" data-action="logout">Log out</button>`
       }
+      ${renderProfilePane()}
     `;
   } else if (s === 'help') {
     html = `
@@ -2255,6 +2380,27 @@ function bindScreenEvents() {
   });
   rootEl.querySelectorAll('[data-go]').forEach((el) => {
     el.addEventListener('click', () => navigate(el.getAttribute('data-go')));
+  });
+
+  const mobileTarget = { preferences: 'preferences', reviews: 'reputation', accessibility: 'settings', help: 'help' };
+  rootEl.querySelectorAll('[data-profile-tab]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const tab = el.getAttribute('data-profile-tab');
+      if (el.classList.contains('profile-menu-row') && !isDesktopView()) {
+        navigate(mobileTarget[tab]);
+        return;
+      }
+      state.profileTab = tab;
+      render();
+    });
+  });
+  rootEl.querySelector('[data-action="edit-bio"]')?.addEventListener('click', () => { state.bioEditing = true; render(); document.getElementById('bio-input')?.focus(); });
+  rootEl.querySelector('[data-action="cancel-bio"]')?.addEventListener('click', () => { state.bioEditing = false; render(); });
+  rootEl.querySelector('[data-action="save-bio"]')?.addEventListener('click', () => {
+    state.user.bio = document.getElementById('bio-input').value.trim().slice(0, 200);
+    state.bioEditing = false;
+    showToast('Biography updated');
+    render();
   });
 
   rootEl.querySelectorAll('[data-back]').forEach((el) => {
@@ -3166,7 +3312,8 @@ function bindScreenEvents() {
         return;
       }
       showToast('Support message sent · We will reply by email');
-      navigate('profile');
+      if (state.screen === 'profile') render();
+      else navigate('profile');
     });
   }
 
@@ -3246,7 +3393,8 @@ function bindScreenEvents() {
   if (savePrefBtn) {
     savePrefBtn.addEventListener('click', () => {
       showToast('Preferences saved');
-      goBack('profile');
+      if (state.screen === 'profile') render();
+      else goBack('profile');
     });
   }
 }
