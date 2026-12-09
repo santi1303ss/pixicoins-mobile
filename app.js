@@ -589,6 +589,13 @@ function renderServiceGridCards(filtered) {
           <h2 class="t-body-strong service-card-title">
             <button type="button" class="card-trigger" data-open-service="${svc.id}">${escapeHtml(svc.title)}</button>
           </h2>
+          <p class="service-card-desc card-extra">${escapeHtml(svc.description || '')}</p>
+          <div class="tag-row card-extra">
+            <span class="tag">${escapeHtml(svc.category)}</span>
+            <span class="tag">60 min</span>
+            <span class="tag">${svc.format === 'Virtual' ? 'Video call' : escapeHtml(svc.location || 'On campus')}</span>
+            ${Array.isArray(svc.slots) && svc.slots.length ? `<span class="tag tag-accent">Next: ${escapeHtml(svc.slots[0])}</span>` : ''}
+          </div>
           <div class="service-card-foot">
             <div class="provider-row">
               ${renderAvatar(svc.provider, getInitials(svc.provider), svc.avatarColor)}
@@ -600,6 +607,7 @@ function renderServiceGridCards(filtered) {
             <div class="service-meta-right">
               <p class="price">8 PC</p>
               <p class="t-sm">per session</p>
+              <button type="button" class="btn btn-primary btn-compact card-extra card-cta" data-open-service="${svc.id}" tabindex="-1" aria-hidden="true">View &amp; book</button>
             </div>
           </div>
         </div>
@@ -741,6 +749,17 @@ function render() {
     `;
   } else if (s === 'signup') {
     html = `
+      <aside class="auth-aside" aria-hidden="true">
+        <p class="eyebrow">Your talent has value</p>
+        <h2 class="t-display">Your community awaits.</h2>
+        <p class="t-body t-muted">Trade what you know with students from your university.</p>
+        <ol class="auth-steps">
+          <li><span>01</span><div><p class="t-body-strong">Share your talent</p><p class="t-sm">Offer tutoring, design, coding and more.</p></div></li>
+          <li><span>02</span><div><p class="t-body-strong">Learn from your community</p><p class="t-sm">Find help for your courses and projects.</p></div></li>
+          <li><span>03</span><div><p class="t-body-strong">Exchange time, not money</p><p class="t-sm">1 hour = 8 PixiCoins.</p></div></li>
+        </ol>
+      </aside>
+      <div class="auth-main">
       <div class="auth-brand">
         <h1 class="t-h1">Create an account</h1>
         <p class="eyebrow">Your skills have value</p>
@@ -775,6 +794,7 @@ function render() {
         </div>
         <p class="t-sm auth-switch">Already have an account? <button type="button" class="text-link" data-go="login">Log in</button></p>
       </form>
+      </div>
     `;
   } else if (s === 'onboarding') {
     const tile = (t, list, attr) => {
@@ -852,8 +872,19 @@ function render() {
     const hasActiveFilters = state.minRating !== 'all' || state.formatFilter !== 'All' || state.sortBy !== 'recommended';
     const hasAnyFilter = hasActiveFilters || state.activeCategory !== 'All' || Boolean(query);
 
+    const catCount = (c) => state.services.filter((x) => c === 'All' || x.category === c).length;
+    const upcomingList = state.bookings.filter((bk) => bk.status !== 'Completed' && !bk.rated).slice(0, 3);
+    const deskOption = (attr, val, label, pressed, count) =>
+      `<button type="button" class="desk-option" ${attr}="${val}" aria-pressed="${pressed}"><span>${label}</span>${count === undefined ? '' : `<span class="desk-count">${count}</span>`}</button>`;
     html = `
-      <div class="brand-row">
+      <div class="desk-head">
+        <div>
+          <h1 class="t-h1">Services</h1>
+          <p class="eyebrow">Recommended based on your preferences · ${filtered.length} ${filtered.length === 1 ? 'service' : 'services'}</p>
+        </div>
+        <button type="button" class="text-link" data-go="my-services">My services →</button>
+      </div>
+      <div class="brand-row mobile-greeting">
         <div>
           <h1 class="t-h1">Hi, ${escapeHtml(firstName())}</h1>
           <p class="t-sm">What will you learn today?</p>
@@ -931,7 +962,52 @@ function render() {
         </div>`
           : ''
       }
-      <div class="brand-row">
+      <section class="desk-filters" aria-label="Filters">
+        <div class="desk-filter-block">
+          <h3 class="desk-filter-title">Category</h3>
+          ${['All', 'Tutoring', 'Design', 'Coding', 'Carpool', 'Practical'].map((c) => deskOption('data-category', c, c, state.activeCategory === c, catCount(c))).join('')}
+        </div>
+        <div class="desk-filter-block">
+          <h3 class="desk-filter-title">Session format</h3>
+          ${['All', 'Virtual', 'In person'].map((f) => deskOption('data-filter-format', f, f, state.formatFilter === f)).join('')}
+        </div>
+        <div class="desk-filter-block">
+          <h3 class="desk-filter-title">Minimum rating</h3>
+          ${[['all', 'Any'], ['4', '★ 4+'], ['5', '★ 5']].map(([v, l]) => deskOption('data-filter-rating', v, l, state.minRating === v)).join('')}
+        </div>
+        <div class="desk-filter-block">
+          <h3 class="desk-filter-title">Sort by</h3>
+          ${[['recommended', 'Featured'], ['rating', 'Highest rated']].map(([v, l]) => deskOption('data-sort-by', v, l, state.sortBy === v)).join('')}
+        </div>
+        ${hasAnyFilter ? '<button type="button" class="text-link" data-action="reset-all-services">Reset filters</button>' : ''}
+        <button type="button" class="text-link" data-go="preferences">Edit preferences</button>
+      </section>
+      <aside class="desk-rail" aria-label="Your campus summary">
+        <button type="button" class="rail-card rail-balance" data-go="wallet">
+          <span class="rail-label">Available balance</span>
+          <span class="rail-balance-row"><span><strong>${state.user.balance}</strong> PixiCoin${state.user.balance === 1 ? '' : 's'}</span><span class="balance-hero-coin" aria-hidden="true">${COIN_ICON}</span></span>
+          <span class="t-sm">1 hour of service = 8 PixiCoins</span>
+        </button>
+        <div class="rail-card">
+          <h3 class="rail-title">Upcoming sessions</h3>
+          ${
+            upcomingList.length
+              ? upcomingList
+                  .map(
+                    (bk) => `<div class="rail-item"><p class="t-sm-strong">${escapeHtml(bk.title)}</p><p class="t-sm">${escapeHtml(bk.slot)} · ${escapeHtml(bk.provider)}</p></div>`
+                  )
+                  .join('')
+              : '<p class="t-sm">No upcoming sessions yet. Book one from the list.</p>'
+          }
+          <button type="button" class="text-link" data-go="activity">View all activity</button>
+        </div>
+        <div class="rail-card">
+          <h3 class="rail-title">Quick actions</h3>
+          <button type="button" class="btn btn-primary btn-compact" data-go="create">Offer a service</button>
+          <button type="button" class="btn btn-outline btn-compact" data-go="rewards">Campus rewards</button>
+        </div>
+      </aside>
+      <div class="brand-row mobile-foryou">
         <h2 class="t-h2">For you</h2>
         ${hasAnyFilter ? '<button type="button" class="text-link" data-action="reset-all-services">View all</button>' : ''}
       </div>
@@ -948,6 +1024,7 @@ function render() {
     const bookBtn = (cls) => `<button type="button" class="btn btn-primary ${cls}" data-action="start-booking" ${hasSlots ? '' : 'disabled'}>Book session</button>`;
     html = `
       ${renderTopHeader('Service details', 'services')}
+      <nav class="breadcrumb desk-only" aria-label="Breadcrumb"><button type="button" class="text-link" data-go="services">Services</button><span aria-hidden="true">/</span><span>${escapeHtml(svc.category)}</span><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(svc.title)}</span></nav>
       <div class="detail-layout">
         <div class="detail-main">
           <div class="field-group detail-hero-group" style="gap:12px;">
@@ -999,7 +1076,20 @@ function render() {
             isOwnService
               ? `<div class="accent-card"><p class="t-sm-strong">This is your active listing</p><p class="t-sm">Other students can request your available slots.</p></div>
                  <button type="button" class="btn btn-outline" data-go="my-services">Manage in My services</button>`
-              : `<div class="price-row desktop-only"><span class="price">8 PC</span><span class="t-sm">per session · 60 min</span></div>${bookBtn('detail-aside-cta')}`
+              : `<h2 class="t-h2 desk-only">Your request</h2>
+                 <p class="t-sm-strong desk-only">1 hour = 8 PixiCoins</p>
+                 ${hasSlots ? `<div class="field-group desk-only" style="gap:8px;"><span class="field-label">Available time</span><div class="choice-grid" role="group" aria-label="Available time">${svc.slots
+                   .map((sl, idx) => `<button type="button" class="choice-tile" data-select-slot="${idx}" aria-pressed="${state.selectedSlotIndex === idx}"><span>${escapeHtml(sl)}</span><span data-slot-check aria-hidden="true">${state.selectedSlotIndex === idx ? '✓' : ''}</span></button>`)
+                   .join('')}</div></div>` : ''}
+                 <dl class="req-rows desk-only">
+                   <div><dt>Duration</dt><dd>60 min</dd></div>
+                   <div><dt>Cost</dt><dd>8 PC</dd></div>
+                   <div><dt>Your balance</dt><dd>${state.user.balance} PC</dd></div>
+                   <div><dt>After booking</dt><dd>${state.user.balance - PIXICOINS_PER_HOUR} PC</dd></div>
+                 </dl>
+                 <div class="price-row mobile-only"><span class="price">8 PC</span><span class="t-sm">per session · 60 min</span></div>
+                 ${bookBtn('detail-aside-cta')}
+                 <p class="t-sm desk-only">Free cancellation up to 24 hours before. Credits move only after you confirm the session.</p>`
           }
         </aside>
       </div>
@@ -1572,6 +1662,21 @@ function render() {
         </div>`
         }
       </form>
+      <aside class="create-aside desk-only" aria-label="Live preview">
+        <div class="surface-card" style="gap:12px;">
+          <h2 class="t-h2">Preview</h2>
+          <div class="service-card">
+            <div class="service-card-body">
+              <p class="eyebrow eyebrow-accent">${escapeHtml(state.createForm.category === 'Other' && state.createForm.customCategory ? state.createForm.customCategory : state.createForm.category || 'Category')} · ${escapeHtml(state.createForm.format || 'Virtual')}</p>
+              <h3 class="t-body-strong">${escapeHtml(state.createForm.title || 'Your service title')}</h3>
+              <p class="t-sm">${escapeHtml(state.createForm.description || 'Your description appears here.')}</p>
+              <div class="provider-row">${renderAvatar(state.user.name, getInitials(state.user.name), 'var(--color-primary)')}<span class="t-sm-strong">${escapeHtml(state.user.name)}</span><span class="price" style="margin-left:auto;">8 PC</span></div>
+            </div>
+          </div>
+          <p class="t-sm">This is how the community will see your service. Review it before publishing.</p>
+        </div>
+        <div class="accent-card"><p class="t-sm-strong">1 hour = 8 PixiCoins</p><p class="t-sm">Every talent is worth the same. Credits depend on time shared.</p></div>
+      </aside>
     `;
   } else if (s === 'preview-service') {
     const f = state.createForm;
@@ -2305,8 +2410,7 @@ function bindScreenEvents() {
     });
   });
 
-  const resetAllServicesBtn = rootEl.querySelector('[data-action="reset-all-services"]');
-  if (resetAllServicesBtn) {
+  rootEl.querySelectorAll('[data-action="reset-all-services"]').forEach((resetAllServicesBtn) => {
     resetAllServicesBtn.addEventListener('click', () => {
       state.activeCategory = 'All';
       state.searchQuery = '';
@@ -2315,7 +2419,7 @@ function bindScreenEvents() {
       state.sortBy = 'recommended';
       render();
     });
-  }
+  });
 
   rootEl.querySelectorAll('[data-open-service]').forEach((el) => {
     el.addEventListener('click', () => {
