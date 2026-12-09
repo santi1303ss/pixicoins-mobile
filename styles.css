@@ -2493,3 +2493,23 @@ video {
   .screen-root[data-screen="preferences"] { --w: 960px; }
   .screen-root[data-screen="preferences"] .choice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+@media (min-width: 900px) {
+  .screen-root > .top-header { padding: 0 0 8px !important; }
+
+  .screen-root[data-screen="rewards"] { --w: 1200px; overflow: hidden; display: grid; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 32px; row-gap: 16px; align-content: start; align-items: start; }
+  .screen-root[data-screen="rewards"] > * { grid-column: 1; }
+  .screen-root[data-screen="rewards"] > .top-header { grid-column: 1 / -1; }
+  .screen-root[data-screen="rewards"] > h3.t-h2 { grid-column: 2; grid-row: 2; }
+  .screen-root[data-screen="rewards"] > .services-grid { grid-column: 2; grid-row: 3 / span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+
+  .screen-root[data-screen="help"] { --w: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; row-gap: 16px; align-content: start; align-items: start; }
+  .screen-root[data-screen="help"] > .top-header { grid-column: 1 / -1; }
+  .screen-root[data-screen="help"] > .field-group:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  .screen-root[data-screen="help"] > #help-form { grid-column: 1; grid-row: 3; }
+  .screen-root[data-screen="help"] > .field-group:nth-of-type(2) { grid-column: 2; grid-row: 2 / span 2; }
+  #help-form .btn-outline[data-go="profile"], .screen-root[data-screen="requests"] > .btn-stack { display: none; }
+
+  .screen-root[data-screen="requests"] { --w: 1000px; }
+  .screen-root[data-screen="requests"] > .field-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
