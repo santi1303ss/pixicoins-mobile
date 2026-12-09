@@ -1345,7 +1345,6 @@ function render() {
                    <div><dt>Your balance</dt><dd>${pc(state.user.balance)}</dd></div>
                    <div><dt>After booking</dt><dd>${pc(state.user.balance - PIXICOINS_PER_HOUR)}</dd></div>
                  </dl>
-                 <div class="price-row mobile-only"><span class="price">${pc(8)}</span><span class="t-sm">per session · 60 min</span></div>
                  ${bookBtn('detail-aside-cta')}
                  <p class="t-sm desk-only">Free cancellation up to 24 hours before. Credits move only after you confirm the session.</p>`
           }
