@@ -354,7 +354,13 @@ function escapeHtml(str) {
 }
 
 function navigate(screen, options = {}) {
-  if (screen === 'profile' && state.screen !== 'profile') state.profileTab = null;
+  const paneFor = { reputation: 'reviews', settings: 'accessibility', preferences: 'preferences', help: 'help' };
+  if (paneFor[screen] && isDesktopView()) {
+    state.profileTab = paneFor[screen];
+    screen = 'profile';
+  } else if (screen === 'profile' && state.screen !== 'profile') {
+    state.profileTab = null;
+  }
   if (!options.replace && state.screen !== screen) {
     state.history.push(state.screen);
   }
