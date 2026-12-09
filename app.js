@@ -64,7 +64,7 @@ function renderPasswordInput(id, placeholder, autocomplete, describedBy = '') {
     </div>`;
 }
 
-const PERSIST_KEYS = ['screen', 'theme', 'lang', 'user', 'services', 'bookings', 'chatByBooking', 'myServices', 'incomingRequests', 'providingSessions', 'reputationReviews', 'savedServiceIds', 'selectedServiceId', 'selectedBookingId'];
+const PERSIST_KEYS = ['screen', 'theme', 'contrast', 'lang', 'user', 'services', 'bookings', 'chatByBooking', 'myServices', 'incomingRequests', 'providingSessions', 'reputationReviews', 'savedServiceIds', 'selectedServiceId', 'selectedBookingId'];
 
 function saveState() {
   try {
@@ -80,6 +80,7 @@ function loadState() {
     if (data) PERSIST_KEYS.forEach((k) => { if (data[k] !== undefined) state[k] = data[k]; });
   } catch (_) {}
   document.documentElement.setAttribute('data-theme', state.theme);
+  document.documentElement.toggleAttribute('data-contrast', !!state.contrast);
 }
 
 function getInitialCreateForm() {
@@ -103,6 +104,7 @@ const state = {
   screen: 'start',
   history: [],
   theme: 'light',
+  contrast: false,
   lang: 'en',
   onboardingStep: 1,
   showTerms: false,
@@ -377,6 +379,13 @@ function navigate(screen, options = {}) {
 function goBack(fallback = 'services') {
   const prev = state.history.pop();
   navigate(prev || fallback, { replace: true });
+}
+
+function toggleContrast() {
+  state.contrast = !state.contrast;
+  document.documentElement.toggleAttribute('data-contrast', state.contrast);
+  saveState();
+  render();
 }
 
 function toggleTheme() {
@@ -873,6 +882,13 @@ function renderProfilePane() {
             <p class="t-sm">${state.theme === 'light' ? 'Light appearance is active' : 'Dark appearance is active'}</p>
           </div>
           <span class="ui-switch ${state.theme === 'dark' ? 'is-on' : ''}" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="list-row" role="switch" aria-checked="${!!state.contrast}" data-action="toggle-contrast">
+          <div>
+            <p class="t-body-strong">High contrast</p>
+            <p class="t-sm">${state.contrast ? 'Stronger text and borders are on' : 'Stronger text and borders for easier reading'}</p>
+          </div>
+          <span class="ui-switch ${state.contrast ? 'is-on' : ''}" aria-hidden="true"></span>
         </button>
       </div>`;
   } else {
@@ -2540,6 +2556,7 @@ function bindScreenEvents() {
     el.addEventListener('click', () => goBack(el.getAttribute('data-back')));
   });
 
+  rootEl.querySelectorAll('[data-action="toggle-contrast"]').forEach((el) => el.addEventListener('click', toggleContrast));
   rootEl.querySelectorAll('[data-action="toggle-theme"]').forEach((el) => {
     el.addEventListener('click', toggleTheme);
   });

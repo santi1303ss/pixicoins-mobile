@@ -2740,3 +2740,31 @@ video {
 
 /* Category chips always centered (falls back to start if they overflow) */
 .chip-row { justify-content: safe center; }
+
+/* High contrast (Accessibility) */
+[data-contrast] {
+  --color-text: #000000;
+  --color-text-secondary: #1B2233;
+  --color-outline: #3A4150;
+  --color-primary: #0A3FC4;
+  --color-primary-hover: #062E96;
+  --color-accent: #0A3FC4;
+  --color-rating: #6B4400;
+  --color-success: #0F6B36;
+  --color-error: #A3111C;
+}
+[data-contrast][data-theme="dark"] {
+  --color-bg: #000000;
+  --color-surface: #0C0C0C;
+  --color-surface-raised: #141414;
+  --color-text: #FFFFFF;
+  --color-text-secondary: #E8E8E8;
+  --color-outline: #BFC3CC;
+  --color-primary: #2F6BFF;
+  --color-accent: #A9C7FF;
+  --color-error: #FFB0B6;
+  --color-success: #8BE8B0;
+}
+[data-contrast] .surface-card, [data-contrast] .list-row, [data-contrast] .service-card, [data-contrast] .rail-card, [data-contrast] .desk-filters, [data-contrast] .search-box, [data-contrast] .field-input, [data-contrast] .field-textarea, [data-contrast] .choice-tile, [data-contrast] .chip, [data-contrast] .segmented { border: 1.5px solid var(--color-outline); }
+[data-contrast] :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+[data-contrast] .t-sm, [data-contrast] .t-body { opacity: 1; }
