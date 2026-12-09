@@ -1,0 +1,4 @@
+<!doctype html><body style="margin:0"><script>
+const q=new URLSearchParams(location.search);const f=document.createElement('iframe');f.style.cssText=`border:0;width:${q.get('w')}px;height:${q.get('h')}px;display:block`;f.src='../index.html';document.body.appendChild(f);
+f.onload=()=>setTimeout(()=>f.contentWindow.eval(`state.user.name='Santiago Lopez';navigate('${q.get('s')}')`),700);
+</script>
