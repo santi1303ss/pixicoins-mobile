@@ -2000,6 +2000,7 @@ function render() {
         <button type="button" class="avatar-edit-badge" data-action="change-photo" aria-label="Change profile photo">${CAMERA_ICON}</button>
         <input type="file" id="profile-photo-input" accept="image/*" hidden />
       </div>
+      ${renderBioCard()}
       <div class="profile-stats-card">
         <button type="button" class="profile-stat-btn" data-go="activity">
           <span class="profile-stat-value">${state.bookings.length}</span>
@@ -2014,7 +2015,6 @@ function render() {
           <span class="t-sm">PixiCoins</span>
         </button>
       </div>
-      ${renderBioCard()}
       <div class="profile-menu-list">
         ${menuRow('preferences', ICONS.settings, 'Preferences', 'Topics and skills you share')}
         ${menuRow('reviews', ICONS.star, 'My reviews', 'Your ratings and reviews')}
