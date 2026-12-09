@@ -2714,3 +2714,15 @@ video {
   .profile-pane.is-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-pane .pane-body { max-width: 640px; }
 }
+
+/* Profile options as square tiles, 2 columns on phones */
+@media (max-width: 899px) {
+  .profile-pane.is-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .profile-pane.is-menu .profile-menu-row { flex-direction: column; align-items: flex-start; justify-content: flex-start; aspect-ratio: 1 / 0.85; padding: 16px; gap: 10px; text-align: left; }
+  .profile-pane.is-menu .profile-menu-left { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .profile-pane.is-menu .profile-menu-row .chevron { display: none; }
+  .profile-pane.is-menu .profile-menu-row .t-sm { font-size: 12px; line-height: 1.3; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .profile-pane.is-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
