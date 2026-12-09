@@ -738,6 +738,13 @@ function authAsideHtml(variant) {
   `;
 }
 
+document.addEventListener('input', (e) => {
+  const id = e.target && e.target.id;
+  if (id !== 'create-title' && id !== 'create-desc') return;
+  const el = document.querySelector(id === 'create-title' ? '[data-live-title]' : '[data-live-desc]');
+  if (el) el.textContent = e.target.value || (id === 'create-title' ? 'Your service title' : 'Your description appears here.');
+});
+
 function render() {
   updateNavChrome();
   const s = state.screen;
@@ -1705,14 +1712,13 @@ function render() {
           <div class="service-card">
             <div class="service-card-body">
               <p class="eyebrow eyebrow-accent">${escapeHtml(state.createForm.category === 'Other' && state.createForm.customCategory ? state.createForm.customCategory : state.createForm.category || 'Category')} · ${escapeHtml(state.createForm.format || 'Virtual')}</p>
-              <h3 class="t-body-strong">${escapeHtml(state.createForm.title || 'Your service title')}</h3>
-              <p class="t-sm">${escapeHtml(state.createForm.description || 'Your description appears here.')}</p>
+              <h3 class="t-body-strong" data-live-title>${escapeHtml(state.createForm.title || 'Your service title')}</h3>
+              <p class="t-sm" data-live-desc>${escapeHtml(state.createForm.description || 'Your description appears here.')}</p>
               <div class="provider-row">${renderAvatar(state.user.name, getInitials(state.user.name), 'var(--color-primary)')}<span class="t-sm-strong">${escapeHtml(state.user.name)}</span><span class="price" style="margin-left:auto;">8 PC</span></div>
             </div>
           </div>
           <p class="t-sm">This is how the community will see your service. Review it before publishing.</p>
         </div>
-        <div class="accent-card"><p class="t-sm-strong">1 hour = 8 PixiCoins</p><p class="t-sm">Every talent is worth the same. Credits depend on time shared.</p></div>
       </aside>
     `;
   } else if (s === 'preview-service') {

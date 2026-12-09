@@ -2388,3 +2388,9 @@ video {
   .screen-root.auth-view[data-screen="onboarding"] .auth-main .accent-card { display: none; }
   .screen-root.auth-view .auth-main > .btn-stack { margin-top: 16px; }
 }
+
+@media (min-width: 900px) {
+  .screen-root[data-screen="create"] .upload-dropzone { flex-direction: row; justify-content: center; gap: 12px; padding: 14px; min-height: 0; }
+  .screen-root[data-screen="create"] .upload-dropzone .t-sm { display: none; }
+  .screen-root[data-screen="activity"] .segmented { display: none; }
+}
