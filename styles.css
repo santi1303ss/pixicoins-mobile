@@ -2349,9 +2349,6 @@ video {
   .desk-option { min-height: 30px; }
   .screen-root[data-screen="services"] > .desk-filters { gap: 12px; padding: 14px; }
 }
-@media (min-width: 1500px) {
-  .screen-root[data-screen="services"] > .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 .price { white-space: nowrap; }
 
 @media (min-width: 900px) {
