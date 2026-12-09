@@ -359,6 +359,8 @@
     'Appearance': 'Apariencia',
     'Back to profile options': 'Volver a las opciones del perfil',
     'Biography': 'Biografía',
+    'Tell us something about you': 'Cuéntanos algo sobre ti',
+    'Your studies, what you love to teach or learn…': 'Tus estudios, lo que te gusta enseñar o aprender…',
     'Tell us something about you…': 'Cuéntanos algo sobre ti…',
     'Profile photo updated': 'Foto de perfil actualizada',
     'Please select a valid image file (JPG or PNG)': 'Selecciona una imagen válida (JPG o PNG)',

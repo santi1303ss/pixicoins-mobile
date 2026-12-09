@@ -855,8 +855,21 @@ function renderProfilePane() {
     </section>`;
 }
 
+const BIO_MAX_WORDS = 20;
+
+function limitWords(text, max = BIO_MAX_WORDS) {
+  const words = [...text.matchAll(/\S+/g)];
+  if (words.length <= max) return text;
+  const last = words[max - 1];
+  return text.slice(0, last.index + last[0].length);
+}
+
+function countWords(text) {
+  return (text.match(/\S+/g) || []).length;
+}
+
 function renderBioCard() {
-  return `<textarea class="profile-bio-input" id="bio-input" rows="1" maxlength="200" aria-label="Biography" placeholder="Tell us something about you…">${escapeHtml((state.user.bio || '').trim())}</textarea>`;
+  return `<textarea class="profile-bio-input" id="bio-input" rows="1" aria-label="Biography" placeholder="Tell us something about you…">${escapeHtml((state.user.bio || '').trim())}</textarea>`;
 }
 
 function render() {
@@ -970,6 +983,11 @@ function render() {
         <p class="eyebrow">Initial setup · only when you sign up</p>
       </div>
       <h2 class="t-h2">First, make it yours</h2>
+      <div class="field-group" style="gap:6px;">
+        <label class="t-body-strong" for="onboarding-bio">Tell us something about you</label>
+        <textarea class="profile-bio-input" id="onboarding-bio" rows="1" placeholder="Your studies, what you love to teach or learn…">${escapeHtml((state.user.bio || '').trim())}</textarea>
+        <span class="t-sm" id="onboarding-bio-count">${countWords(state.user.bio || '')}/${BIO_MAX_WORDS} words</span>
+      </div>
       <div class="field-group" style="gap:10px;">
         <p class="t-body-strong">Which categories interest you to learn?</p>
         <div class="choice-grid">${LEARN_OPTIONS.map((t) => tile(t, state.user.learnTopics, 'data-toggle-learn')).join('')}</div>
@@ -2402,20 +2420,25 @@ function bindScreenEvents() {
       render();
     });
   });
-  const bioInput = document.getElementById('bio-input');
-  if (bioInput) {
+  ['bio-input', 'onboarding-bio'].forEach((id) => {
+    const bioInput = document.getElementById(id);
+    if (!bioInput) return;
+    const counter = document.getElementById('onboarding-bio-count');
     const fit = () => { bioInput.style.height = 'auto'; bioInput.style.height = bioInput.scrollHeight + 'px'; };
     fit();
     bioInput.addEventListener('input', () => {
-      const lines = bioInput.value.split('\n');
-      if (lines.length > 3) bioInput.value = lines.slice(0, 3).join('\n');
+      let v = bioInput.value.split('\n').slice(0, 3).join('\n');
+      v = limitWords(v);
+      if (v !== bioInput.value) bioInput.value = v;
+      if (counter && id === 'onboarding-bio') counter.textContent = `${countWords(v)}/${BIO_MAX_WORDS} words`;
+      state.user.bio = v.trim();
       fit();
     });
     bioInput.addEventListener('blur', () => {
-      state.user.bio = bioInput.value.trim().slice(0, 200);
+      state.user.bio = bioInput.value.trim();
       saveState();
     });
-  }
+  });
 
   rootEl.querySelectorAll('[data-back]').forEach((el) => {
     el.addEventListener('click', () => goBack(el.getAttribute('data-back')));
