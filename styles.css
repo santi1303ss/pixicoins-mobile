@@ -2563,3 +2563,7 @@ video {
 .profile-bio-input::-webkit-scrollbar { display: none; }
 
 .profile-bio-input { text-align: center; }
+
+#bio-input { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 4px 0; border-bottom: 1px solid transparent; }
+#bio-input:hover { border-color: transparent; }
+#bio-input:focus { background: transparent; box-shadow: none; border-bottom-color: var(--color-outline); }
