@@ -2070,7 +2070,7 @@ video {
     grid-column: 2;
   }
 
-  .screen-root[data-screen="services"] > .chip-row {
+  .screen-root[data-screen="services"] > .filter-bar {
     grid-column: 1;
     margin: 0;
     padding: 0;
@@ -2168,7 +2168,7 @@ video {
   .screen-root[data-screen="services"] > * { grid-column: 2; }
   .screen-root[data-screen="services"] > .mobile-greeting,
   .screen-root[data-screen="services"] > .hero-card,
-  .screen-root[data-screen="services"] > .chip-row,
+  .screen-root[data-screen="services"] > .filter-bar,
   .screen-root[data-screen="services"] > .sort-row,
   .screen-root[data-screen="services"] > .fp-anchor,
   .screen-root[data-screen="services"] > .mobile-foryou { display: none; }
@@ -2816,3 +2816,16 @@ video {
 
 .flow-guide summary { cursor: pointer; }
 .flow-guide ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; list-style: decimal; }
+
+.filter-bar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.filter-bar > .chip-row { flex: 1; min-width: 0; margin: 0 0 0 -20px; padding: 0 0 0 20px; justify-content: flex-start; }
+.slot-calendar { display: flex; flex-direction: column; gap: 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-head { font-size: var(--text-sm); color: var(--color-text-secondary); }
+.cal-day { min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); font-size: var(--text-sm); color: var(--color-text-secondary); }
+.cal-day.is-open { border: 1.5px solid var(--color-primary); color: var(--color-primary); font-weight: 700; }
+.cal-day.is-open[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+.req-details summary { cursor: pointer; }
+.req-details p { margin-top: 4px; }
+
+@media (min-width: 900px) { #screen-root.screen-root[data-screen="booking"] { grid-template-rows: max-content max-content max-content max-content 1fr; } }

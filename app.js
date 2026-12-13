@@ -681,7 +681,7 @@ function renderTopHeader(title, backTarget = 'services') {
 }
 
 function updateNavChrome() {
-  const tabScreens = ['services', 'my-services', 'activity', 'profile'];
+  const tabScreens = ['services', 'my-services', 'activity', 'profile', 'profile-details', 'user-profile'];
   const authScreens = ['start', 'login', 'signup', 'onboarding', 'welcome'];
   const showDesktop = !authScreens.includes(state.screen);
   const showMobileTabs = tabScreens.includes(state.screen);
@@ -782,6 +782,37 @@ const flowGuideHtml = () => `
   <div class="surface-card"><p class="t-body-strong">Why 1 PixiCoin = 60 minutes?</p><p class="t-sm">Every session lasts a fixed 60 minutes and always costs 1 PixiCoin. Everyone’s hour is worth the same, so there is no bargaining and no math: you give one hour, you get one hour. You start with 2 coins (two free sessions) and earn the rest by helping others.</p></div>
   <h3 class="t-h2">Step by step</h3>
   ${FLOW_STEPS.map(([title, steps]) => `<details class="surface-card flow-guide"><summary class="t-body-strong">${title}</summary><ol>${steps.map((st) => `<li class="t-sm">${st}</li>`).join('')}</ol></details>`).join('')}`;
+
+function slotCalendarHtml(slots, selected) {
+  const parsed = slots.map((sl, idx) => ({ sl, idx, day: Number((/(\d+) Nov/.exec(sl) || [])[1]) }));
+  if (parsed.some((p) => !p.day)) {
+    return `<div class="choice-grid" role="group" aria-label="Change date and time">${parsed.map((p) => `<button type="button" class="choice-tile" data-select-slot="${p.idx}" aria-pressed="${selected === p.idx}"><span>${escapeHtml(p.sl)}</span></button>`).join('')}</div>`;
+  }
+  const current = (parsed[selected] || parsed[0]).day;
+  const head = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => `<span class="cal-head">${d}</span>`).join('');
+  const days = Array.from({ length: 30 }, (_, n) => {
+    const slot = parsed.find((p) => p.day === n + 1);
+    return slot
+      ? `<button type="button" class="cal-day is-open" data-select-slot="${slot.idx}" aria-pressed="${current === n + 1}" aria-label="${escapeHtml(slot.sl)}">${n + 1}</button>`
+      : `<span class="cal-day">${n + 1}</span>`;
+  }).join('');
+  const times = parsed.filter((p) => p.day === current);
+  return `<div class="slot-calendar" role="group" aria-label="Change date and time">
+    <p class="t-sm-strong">November 2026</p>
+    <div class="cal-grid">${head}${days}</div>
+    <div class="choice-grid">${times.map((p) => `<button type="button" class="choice-tile" data-select-slot="${p.idx}" aria-pressed="${selected === p.idx}"><span>${escapeHtml(p.sl.split('·').pop().trim())}</span></button>`).join('')}</div>
+  </div>`;
+}
+
+const REQUEST_DETAILS = {
+  'req-1': { when: 'Tue 17 Nov · 16:00–17:00', format: 'Virtual · video call', message: 'I need help with integrals before my midterm.' },
+  'req-2': { when: 'Wed 18 Nov · 17:00–18:00', format: 'Virtual · video call', message: 'Can we review loops and functions?' },
+  'req-3': { when: 'Thu 19 Nov · 14:00–15:00', format: 'In person · Library, 2nd floor', message: 'Feedback on my app screens, please.' },
+};
+const requestDetailsHtml = (r) => {
+  const d = REQUEST_DETAILS[r.id];
+  return d ? `<details class="req-details"><summary class="text-link">View details</summary><p class="t-sm">When: ${d.when}</p><p class="t-sm">Duration: 60 min</p><p class="t-sm">Format: ${d.format}</p><p class="t-sm">You earn: ${pc(1)}</p><p class="t-sm">Message: ${d.message}</p></details>` : '';
+};
 
 const REWARD_PERKS = [
   { title: 'Campus café', cost: 1, desc: 'Snack voucher' },
@@ -1179,11 +1210,13 @@ function render() {
         ${ICONS.search}
         <input id="service-search" type="search" placeholder="Search for tutoring, design, languages..." value="${escapeHtml(state.searchQuery)}" aria-label="Search campus services" />
       </div>
+      <div class="filter-bar">
       <div class="chip-row" role="group" aria-label="Filter by category">
         ${categories
           .map((cat) => `<button type="button" class="chip" data-category="${cat}" aria-pressed="${state.activeCategory === cat}">${cat}</button>`)
           .join('')}
         <button type="button" class="chip" data-action="toggle-categories" aria-expanded="${expanded}">${expanded ? 'Less' : 'More'}</button>
+      </div>
         <button type="button" class="chip chip-filters ${hasActiveFilters ? 'has-active' : ''}" data-action="toggle-filters" aria-expanded="${state.filtersOpen}">
           ${ICONS.sliders}<span>Filters</span>${hasActiveFilters ? '<span class="filter-dot" aria-hidden="true"></span>' : ''}
         </button>
@@ -1394,13 +1427,7 @@ function render() {
         </div>
         ${
           state.bookingSlotExpanded
-            ? `<div class="choice-grid" role="group" aria-label="Change date and time">
-                 ${svc.slots
-                   .map(
-                     (sl, idx) => `<button type="button" class="choice-tile" data-select-slot="${idx}" aria-pressed="${state.selectedSlotIndex === idx}"><span>${escapeHtml(sl)}</span><span data-slot-check aria-hidden="true">${state.selectedSlotIndex === idx ? '✓' : ''}</span></button>`
-                   )
-                   .join('')}
-               </div>`
+            ? slotCalendarHtml(svc.slots, state.selectedSlotIndex)
             : ''
         }
         <div class="info-row">
@@ -1464,7 +1491,7 @@ function render() {
         <p class="t-sm">Your request was not sent. Save this service for later, or offer a 1-hour skill to earn 1 PixiCoin.</p>
       </div>
       <div class="btn-stack">
-        <button type="button" class="btn btn-primary" data-go="create">Offer a service</button>
+        <button type="button" class="btn btn-primary" data-go="create">Gain PixiCoins</button>
         <button type="button" class="btn btn-outline" data-action="save-service" aria-pressed="${saved}">${saved ? 'Saved for later ✓' : 'Save for later'}</button>
         <button type="button" class="btn btn-ghost" data-go="services">Back to Services</button>
       </div>
@@ -1489,7 +1516,7 @@ function render() {
               </div>
             </div>
             <span class="t-sm-strong ${bk.rated ? 't-rating' : 't-accent'}" style="white-space:nowrap;flex-shrink:0;">${
-              bk.rated ? `★ ${Math.round(bk.ratingGiven || 5)}` : isPast ? 'Needs rating' : pc(1)
+              bk.rated ? `★ ${Math.round(bk.ratingGiven || 5)}` : isPast ? '☆ Not rated yet' : pc(1)
             }</span>
           </div>
           ${
@@ -1789,7 +1816,7 @@ function render() {
               ? state.incomingRequests
                   .filter((r) => !r.accepted && !r.declined)
                   .map(
-                    (r) => `<div class="rail-item"><p class="t-sm-strong">${escapeHtml(r.student)}</p><p class="t-sm">${escapeHtml(r.detail)}</p><div class="choice-grid"><button type="button" class="btn btn-primary btn-compact" data-accept-req="${r.id}">Accept</button><button type="button" class="btn btn-outline btn-compact" data-decline-req="${r.id}">Decline</button></div></div>`
+                    (r) => `<div class="rail-item"><p class="t-sm-strong">${escapeHtml(r.student)}</p><p class="t-sm">${escapeHtml(r.detail)}</p>${requestDetailsHtml(r)}<div class="choice-grid"><button type="button" class="btn btn-primary btn-compact" data-accept-req="${r.id}">Accept</button><button type="button" class="btn btn-outline btn-compact" data-decline-req="${r.id}">Decline</button></div></div>`
                   )
                   .join('')
               : '<p class="t-sm">All caught up. New requests will show here.</p>'
@@ -2073,6 +2100,7 @@ function render() {
                 <div>
                   <p class="t-body-strong">${escapeHtml(r.student)}</p>
                   <p class="t-sm">${escapeHtml(r.detail)}</p>
+                  ${requestDetailsHtml(r)}
                 </div>
                 <div class="choice-grid">
                   <button type="button" class="btn btn-primary btn-compact" data-accept-req="${r.id}">Accept</button>
@@ -2095,11 +2123,15 @@ function render() {
         <p class="t-body" style="color:var(--color-text-secondary);">Your session is scheduled. You will earn 1 PixiCoin when it completes.</p>
       </div>
       <div class="surface-card">
-        <p class="t-body-strong">You receive the ratings</p>
-        <p class="t-sm">Only the student receiving your service leaves a rating. Your reputation reflects their feedback.</p>
+        <p class="t-body-strong">Session summary</p>
+        ${(() => {
+          const r = state.incomingRequests.find((x) => x.id === state.lastAcceptedId) || state.incomingRequests[0];
+          const d = REQUEST_DETAILS[r.id] || { when: '', format: '' };
+          return `<p class="t-sm">Student: ${escapeHtml(r.student)}</p><p class="t-sm">${escapeHtml(r.detail)}</p><p class="t-sm">When: ${d.when}</p><p class="t-sm">Format: ${d.format}</p><p class="t-sm">You earn: ${pc(1)}</p>`;
+        })()}
       </div>
       <div class="btn-stack">
-        <button type="button" class="btn btn-primary" data-go="reputation">View my reputation</button>
+        <button type="button" class="btn btn-primary" data-go="my-services">Go to My services</button>
         <button type="button" class="btn btn-outline" data-go="requests">Back to Requests</button>
       </div>
     `;
@@ -2119,6 +2151,7 @@ function render() {
           <span class="profile-avatar-lg" aria-hidden="true">${renderAvatarContent(state.user.name, getInitials(state.user.name))}</span>
           <p class="t-h2" style="font-weight:700;margin:0;">${escapeHtml(state.user.name || 'Your name')}</p>
           <p class="t-sm">${escapeHtml(state.user.email)}</p>
+          <p class="t-sm-strong t-accent">View my details ›</p>
         </button>
         <button type="button" class="avatar-edit-badge" data-action="change-photo" aria-label="Change profile photo">${CAMERA_ICON}</button>
         <input type="file" id="profile-photo-input" accept="image/*" hidden />
@@ -2212,7 +2245,7 @@ function render() {
     const totalReviews = offered.reduce((n, x) => n + (x.reviews || 0), 0);
     const avg = offered.length ? (offered.reduce((n, x) => n + (x.rating || 0), 0) / offered.length).toFixed(1) : '–';
     html = `
-      ${renderTopHeader('User profile', 'detail')}
+      ${renderTopHeader(`${escapeHtml(first.provider.split(' ')[0])}’s profile`, 'detail')}
       <nav class="breadcrumb desk-only" aria-label="Breadcrumb"><button type="button" class="text-link" data-go="services">Services</button><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(first.provider)}</span></nav>
       <aside class="userp-id">
         <span class="profile-avatar-lg" aria-hidden="true">${renderAvatarContent(first.provider, first.initials)}</span>
@@ -2225,7 +2258,7 @@ function render() {
         </div>
       </aside>
       <section class="userp-main">
-        <h2 class="t-h2">Services offered</h2>
+        <h2 class="t-h2">Services by ${escapeHtml(first.provider.split(' ')[0])}</h2>
         <div class="services-grid userp-list">${renderServiceGridCards(offered)}</div>
       </section>
     `;
@@ -2647,6 +2680,15 @@ function bindScreenEvents() {
     });
   }
 
+  ['login-form', 'signup-form'].forEach((id) => {
+    const form = document.getElementById(id);
+    if (!form) return;
+    const submit = form.querySelector('button[type="submit"]');
+    const sync = () => { submit.disabled = [...form.querySelectorAll('input[required]')].some((f) => !f.value.trim()); };
+    form.addEventListener('input', sync);
+    sync();
+  });
+
   const signupForm = document.getElementById('signup-form');
   if (signupForm) {
     signupForm.querySelectorAll('input').forEach((inp) => {
@@ -2816,6 +2858,7 @@ function bindScreenEvents() {
     el.addEventListener('click', () => {
       const nextIdx = Number(el.getAttribute('data-select-slot'));
       state.selectedSlotIndex = nextIdx;
+      if (el.closest('.slot-calendar')) { render(); return; }
       rootEl.querySelectorAll('[data-select-slot]').forEach((tile) => {
         const isSelected = Number(tile.getAttribute('data-select-slot')) === nextIdx;
         tile.setAttribute('aria-pressed', String(isSelected));
@@ -3357,6 +3400,7 @@ function bindScreenEvents() {
       const req = state.incomingRequests.find((r) => r.id === el.getAttribute('data-accept-req'));
       if (req) {
         req.accepted = true;
+        state.lastAcceptedId = req.id;
         if (!state.providingSessions.some((ps) => ps.id === req.id)) {
           state.providingSessions.unshift({
             id: req.id,

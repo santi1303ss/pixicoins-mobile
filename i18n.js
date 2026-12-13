@@ -4,6 +4,13 @@
    " · "-separated segments, then patterns for dynamic strings). */
 (function () {
   const ES = {
+    "Gain PixiCoins": "Ganar PixiCoins",
+    "☆ Not rated yet": "☆ Sin calificar",
+    "Session summary": "Resumen de la sesión",
+    "View details": "Ver detalles",
+    "Go to My services": "Ir a Mis servicios",
+    "View my details ›": "Ver mis datos ›",
+    "November 2026": "Noviembre 2026",
     "Step by step": "Paso a paso",
     "Why 1 PixiCoin = 60 minutes?": "¿Por qué 1 PixiCoin = 60 minutos?",
     "Every session lasts a fixed 60 minutes and always costs 1 PixiCoin. Everyone’s hour is worth the same, so there is no bargaining and no math: you give one hour, you get one hour. You start with 2 coins (two free sessions) and earn the rest by helping others.": "Cada sesión dura 60 minutos fijos y siempre cuesta 1 PixiCoin. La hora de todos vale lo mismo, así que no hay regateo ni cuentas: das una hora y recibes una hora. Empiezas con 2 monedas (dos sesiones gratis) y ganas las demás ayudando a otros.",
@@ -442,6 +449,8 @@
   const tr = (s) => ES[s] ?? null;
 
   const PATTERNS = [
+    [/^(.+)’s profile$/, (m) => `Perfil de ${m[1]}`],
+    [/^Services by (.+)$/, (m) => `Servicios de ${m[1]}`],
     [/^Hi, (.+)$/, (m) => `Hola, ${m[1]}`],
     [/^Welcome, (.+)$/, (m) => `Bienvenido, ${m[1]}`],
     [/^(With|with) (.+)$/, (m) => `con ${seg(m[2])}`],
