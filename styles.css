@@ -2185,7 +2185,7 @@ video {
     display: flex; flex-direction: column; gap: 16px; grid-column: 3; grid-row: 3 / span 2;
     position: sticky; top: 96px;
   }
-  .screen-root[data-screen="services"] > .services-grid { grid-column: 2; grid-row: 3; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+  .screen-root[data-screen="services"] > .services-grid { grid-column: 2; grid-row: 3; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 20px; }
   .desk-filter-block { display: flex; flex-direction: column; gap: 4px; }
   .desk-filter-title, .rail-title { font-size: var(--text-sm); font-weight: 700; margin: 0 0 4px; }
   .desk-option { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0 10px; border-radius: var(--radius-md, 10px); font-size: var(--text-sm); color: var(--color-text); text-align: left; }
@@ -2783,10 +2783,10 @@ video {
   .screen-root[data-screen="create"],
   .screen-root[data-screen="rate"] { --w: 99999px !important; }
 
-  .screen-root[data-screen="services"] > .services-grid { grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); }
-  .screen-root[data-screen="my-services"] > .services-grid { grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); }
-  .screen-root[data-screen="activity"] .activity-grid { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
-  .screen-root[data-screen="profile"] > section.profile-pane.is-menu:last-child { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .screen-root[data-screen="services"] > .services-grid { grid-template-columns: repeat(auto-fill, minmax(min(540px, 100%), 1fr)); }
+  .screen-root[data-screen="my-services"] > .services-grid { grid-template-columns: repeat(auto-fill, minmax(min(560px, 100%), 1fr)); }
+  .screen-root[data-screen="activity"] .activity-grid { grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); }
+  .screen-root[data-screen="profile"] > section.profile-pane.is-menu:last-child { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 }
 @media (min-width: 900px) {
   .screen-root[data-screen="detail"] > .detail-layout { grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 460px); }
@@ -2805,7 +2805,7 @@ video {
   .screen-root[data-screen="user-profile"] > .breadcrumb { grid-column: 1 / -1; }
   .screen-root[data-screen="user-profile"] > .userp-id { grid-column: 1; grid-row: 2; padding: 24px 20px; border: 1px solid var(--color-outline); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
   .screen-root[data-screen="user-profile"] > .userp-main { grid-column: 2; grid-row: 2; max-height: calc(100dvh - 140px); overflow-y: auto; padding-right: 6px; }
-  .screen-root[data-screen="user-profile"] .userp-list { grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 12px; grid-auto-rows: max-content; }
+  .screen-root[data-screen="user-profile"] .userp-list { grid-template-columns: repeat(auto-fill, minmax(min(540px, 100%), 1fr)); gap: 12px; grid-auto-rows: max-content; }
   .screen-root[data-screen="user-profile"] .service-card { flex-direction: row; }
   .screen-root[data-screen="user-profile"] .service-card .service-visual,
   .screen-root[data-screen="user-profile"] .service-card > img { width: 200px; height: auto; min-height: 100%; flex: 0 0 200px; border-radius: 0; }
@@ -2829,3 +2829,13 @@ video {
 .req-details p { margin-top: 4px; }
 
 @media (min-width: 900px) { #screen-root.screen-root[data-screen="booking"] { grid-template-rows: max-content max-content max-content max-content 1fr; } }
+
+/* Touch screens: the page only moves vertically */
+@media (max-width: 899px) {
+  html, body { overflow-x: clip; overscroll-behavior: none; touch-action: pan-y pinch-zoom; }
+  img, svg { -webkit-user-drag: none; -webkit-touch-callout: none; }
+  /* 16px inputs stop iOS from zooming in on focus, which lets the screen drift sideways */
+  input, select, textarea { font-size: 16px !important; }
+  .filter-bar { align-items: flex-start; }
+  .filter-bar > .chip-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+}
