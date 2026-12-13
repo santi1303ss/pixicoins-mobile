@@ -2813,3 +2813,6 @@ video {
   .screen-root[data-screen="user-profile"] .service-meta-right { display: flex; align-items: center; gap: 12px; text-align: right; }
   .screen-root[data-screen="user-profile"] .service-meta-right .t-sm { display: none; }
 }
+
+.flow-guide summary { cursor: pointer; }
+.flow-guide ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; list-style: decimal; }

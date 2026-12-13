@@ -1,11 +1,11 @@
 /* ==========================================================================
    PixiCoins — Mobile-First Interactive Prototype
-   1 hour = 8 PixiCoins · Unidirectional rating (receiver only)
+   1 session = 60 min = 1 PixiCoin · Unidirectional rating (receiver only)
    ========================================================================== */
 
-const PIXICOINS_PER_HOUR = 8;
-const WELCOME_BONUS = 20;
-const STORAGE_KEY = 'pixicoins:v2';
+const PIXICOINS_PER_HOUR = 1;
+const WELCOME_BONUS = 2;
+const STORAGE_KEY = 'pixicoins:v3';
 const LEARN_OPTIONS = ['Tutoring', 'Design', 'Coding', 'Campus carpool', 'Baking', 'Languages'];
 const SHARE_OPTIONS = ['Tutoring', 'Baking', 'Design', 'Coding', 'Campus carpool', 'Languages'];
 
@@ -409,10 +409,10 @@ const PROVIDER_AVATARS = {
   'Mateo Silva': 'assets/avatar-mateo.jpg',
 };
 
-const COIN_MINI = '<svg class="coin-mini" viewBox="1 1 22 22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#145AF2" stroke="#82ADFF" stroke-width="1.5"/><path d="M12 6.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 14.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff"/></svg>';
-const pc = (n) => `<span class="pc">${n}${COIN_MINI}<span class="sr-only"> PixiCoins</span></span>`;
+const COIN_MINI = '<svg class="coin-mini" viewBox="1 1 22 22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#FFC21A" stroke="#C78A00" stroke-width="1.5"/><path d="M12 6.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 14.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#7A4F00"/></svg>';
+const pc = (n) => `<span class="pc">${n}${COIN_MINI}<span class="sr-only"> PixiCoin${n === 1 ? '' : 's'}</span></span>`;
 const amountHtml = (a) => { const m = /^([+-])(\d+) PC$/.exec(a); return m ? `${m[1]}${pc(m[2])}` : escapeHtml(a); };
-const COIN_ICON = '<svg class="coin-svg" width="64" height="48" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="31" cy="11" r="9" fill="#0A43C2" stroke="#82ADFF" stroke-width="1.5"/><circle cx="31" cy="11" r="6.3" fill="none" stroke="#82ADFF" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(31 11) scale(0.37) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#FFFFFF"/><circle cx="18" cy="29" r="12" fill="#0A43C2" stroke="#82ADFF" stroke-width="2"/><circle cx="18" cy="29" r="8.4" fill="none" stroke="#82ADFF" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(18 29) scale(0.5) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#FFFFFF"/><circle cx="40" cy="30" r="15" fill="#145AF2" stroke="#82ADFF" stroke-width="2.5"/><circle cx="40" cy="30" r="10.5" fill="none" stroke="#82ADFF" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(40 30) scale(0.62) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#FFFFFF"/></svg>';
+const COIN_ICON = '<svg class="coin-svg" width="64" height="48" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="31" cy="11" r="9" fill="#F5A900" stroke="#C78A00" stroke-width="1.5"/><circle cx="31" cy="11" r="6.3" fill="none" stroke="#C78A00" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(31 11) scale(0.37) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#7A4F00"/><circle cx="18" cy="29" r="12" fill="#F5A900" stroke="#C78A00" stroke-width="2"/><circle cx="18" cy="29" r="8.4" fill="none" stroke="#C78A00" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(18 29) scale(0.5) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#7A4F00"/><circle cx="40" cy="30" r="15" fill="#FFC21A" stroke="#C78A00" stroke-width="2.5"/><circle cx="40" cy="30" r="10.5" fill="none" stroke="#C78A00" stroke-width="1" stroke-opacity="0.7"/><path transform="translate(40 30) scale(0.62) translate(-24 -24)" d="M24 13.5l3.1 6.4 7 1-5.1 4.9 1.2 7L24 29.5l-6.2 3.3 1.2-7-5.1-4.9 7-1z" fill="#7A4F00"/></svg>';
 const CAMERA_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 
 function renderAvatarContent(name, initials) {
@@ -483,7 +483,7 @@ function renderServiceVisual(visualType, height = 132) {
         <svg viewBox="0 0 320 120" width="100%" height="100%" aria-hidden="true">
           <rect x="18" y="14" width="284" height="92" rx="10" fill="var(--color-surface-raised)" stroke="var(--color-outline)"/>
           <text x="32" y="42" fill="var(--color-accent)" font-family="Inter, sans-serif" font-size="13" font-weight="600">def exchange_skill(hours):</text>
-          <text x="32" y="65" fill="var(--color-text)" font-family="Inter, sans-serif" font-size="13">    return hours * 8  # 1 hr = 8 PC</text>
+          <text x="32" y="65" fill="var(--color-text)" font-family="Inter, sans-serif" font-size="13">    return hours * 1  # 1 hr = 1 PC</text>
           <text x="32" y="88" fill="var(--color-text-secondary)" font-family="Inter, sans-serif" font-size="12"># Python exercises &amp; debugging</text>
         </svg>
       </div>`;
@@ -508,7 +508,7 @@ function renderServiceVisual(visualType, height = 132) {
           <circle cx="58" cy="60" r="18" fill="var(--color-accent-surface)" stroke="var(--color-accent)" stroke-width="1.5"/>
           <path d="M51 54h14M51 60h10M51 66h12" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
           <text x="90" y="54" fill="var(--color-text)" font-family="Inter, sans-serif" font-size="13" font-weight="700">Peer Tutoring · 1-on-1</text>
-          <text x="90" y="73" fill="var(--color-text-secondary)" font-family="Inter, sans-serif" font-size="11.5">60 min session · 8 PixiCoins</text>
+          <text x="90" y="73" fill="var(--color-text-secondary)" font-family="Inter, sans-serif" font-size="11.5">60 min session · 1 PixiCoin</text>
         </svg>
       </div>`;
   }
@@ -520,7 +520,7 @@ function renderServiceVisual(visualType, height = 132) {
           <circle cx="58" cy="60" r="18" fill="var(--color-accent-surface)" stroke="var(--color-accent)" stroke-width="1.5"/>
           <path d="M58 51v18M49 60h18" stroke="var(--color-accent)" stroke-width="1.8" stroke-linecap="round"/>
           <text x="90" y="54" fill="var(--color-text)" font-family="Inter, sans-serif" font-size="13" font-weight="700">Campus Skill · Peer Exchange</text>
-          <text x="90" y="73" fill="var(--color-text-secondary)" font-family="Inter, sans-serif" font-size="11.5">60 min session · 8 PixiCoins</text>
+          <text x="90" y="73" fill="var(--color-text-secondary)" font-family="Inter, sans-serif" font-size="11.5">60 min session · 1 PixiCoin</text>
         </svg>
       </div>`;
   }
@@ -628,7 +628,7 @@ function renderServiceGridCards(filtered) {
               </div>
             </div>
             <div class="service-meta-right">
-              <p class="price">${pc(8)}</p>
+              <p class="price">${pc(1)}</p>
               <p class="t-sm">per session</p>
               <button type="button" class="btn btn-primary btn-compact card-extra card-cta" data-open-service="${svc.id}" tabindex="-1" aria-hidden="true">View &amp; book</button>
             </div>
@@ -739,7 +739,7 @@ function authAsideHtml(variant) {
         <ol class="auth-steps">
           <li><span>01</span><div><p class="t-body-strong">Share your talent</p><p class="t-sm">Offer tutoring, design, coding and more.</p></div></li>
           <li><span>02</span><div><p class="t-body-strong">Learn from your community</p><p class="t-sm">Find help for your courses and projects.</p></div></li>
-          <li><span>03</span><div><p class="t-body-strong">Exchange time, not money</p><p class="t-sm">1 hour = 8 PixiCoins.</p></div></li>
+          <li><span>03</span><div><p class="t-body-strong">Exchange time, not money</p><p class="t-sm">1 hour = 1 PixiCoin.</p></div></li>
         </ol>
       </aside>
   `;
@@ -770,18 +770,24 @@ function walletHistoryItems() {
     ...state.bookings.map((bk) => ({
       label: `${bk.status === 'Confirmed' ? 'Reserved' : 'Completed'} · ${bk.title}`,
       meta: `${bk.provider} · ${bk.slot}`,
-      amount: '-8 PC',
+      amount: '-1 PC',
     })),
-    { label: 'Earned · Peer tutoring sessions (4)', meta: 'Completed campus services offered by you', amount: '+32 PC' },
-    { label: 'Welcome bonus', meta: 'Verified @university.edu account', amount: '+16 PC' },
+    { label: 'Earned · Peer tutoring sessions (4)', meta: 'Completed campus services offered by you', amount: '+4 PC' },
+    { label: 'Welcome bonus', meta: 'Verified @university.edu account', amount: '+2 PC' },
   ];
 }
 
+const FLOW_STEPS = [["Create your account", ["Tap Get started", "Enter your @university.edu email and a password", "Choose what you want to learn and share", "Receive your 2 welcome PixiCoins"]], ["Book a service", ["Pick a service on Home", "Choose a time slot and format", "Check the cost: 1 PixiCoin", "Tap Confirm booking: your coin is reserved"]], ["Offer a service", ["Open My services and tap Create service", "Upload a photo of your service", "Write the title, category and description", "Choose days, times and format", "Preview it and tap Publish"]], ["Finish and rate", ["Attend your 60-minute session", "Confirm you received the service", "The reserved coin moves to your peer", "Rate the session from 1 to 5 stars"]], ["Use campus rewards", ["Open Profile, then Campus rewards", "Compare each price (1 to 5 PixiCoins)", "Earn more coins by offering services if you need them"]]];
+const flowGuideHtml = () => `
+  <div class="surface-card"><p class="t-body-strong">Why 1 PixiCoin = 60 minutes?</p><p class="t-sm">Every session lasts a fixed 60 minutes and always costs 1 PixiCoin. Everyone’s hour is worth the same, so there is no bargaining and no math: you give one hour, you get one hour. You start with 2 coins (two free sessions) and earn the rest by helping others.</p></div>
+  <h3 class="t-h2">Step by step</h3>
+  ${FLOW_STEPS.map(([title, steps]) => `<details class="surface-card flow-guide"><summary class="t-body-strong">${title}</summary><ol>${steps.map((st) => `<li class="t-sm">${st}</li>`).join('')}</ol></details>`).join('')}`;
+
 const REWARD_PERKS = [
-  { title: 'Campus café', cost: 15, desc: 'Snack voucher' },
-  { title: 'Cinema pass', cost: 22, desc: 'Single ticket' },
-  { title: 'Music perk', cost: 30, desc: '1-month pass' },
-  { title: 'Study tools', cost: 40, desc: 'Digital benefit' },
+  { title: 'Campus café', cost: 1, desc: 'Snack voucher' },
+  { title: 'Cinema pass', cost: 3, desc: 'Single ticket' },
+  { title: 'Music perk', cost: 4, desc: '1-month pass' },
+  { title: 'Study tools', cost: 5, desc: 'Digital benefit' },
 ];
 
 function renderProfilePane() {
@@ -838,7 +844,7 @@ function renderProfilePane() {
         <div>
           <p class="balance-hero-sub">Available balance</p>
           <p class="balance-hero-title">${state.user.balance} PixiCoin${state.user.balance === 1 ? '' : 's'}</p>
-          <p class="balance-hero-sub">1 hour of service = 8 PixiCoins</p>
+          <p class="balance-hero-sub">1 hour of service = 1 PixiCoin</p>
         </div>
         <span class="balance-hero-coin" aria-hidden="true">${COIN_ICON}</span>
       </div>
@@ -897,8 +903,9 @@ function renderProfilePane() {
   } else {
     body = `
       <div class="field-group pane-list" style="gap:10px;">
-        <div class="surface-card"><p class="t-body-strong">How does 1 hour = 8 PixiCoins work?</p><p class="t-sm">Every 60-minute session equals 8 PixiCoins, regardless of the category. You earn ${pc(8)} by offering a service and use ${pc(8)} to book one.</p></div>
-        <div class="surface-card"><p class="t-body-strong">When are PixiCoins transferred?</p><p class="t-sm">8 PixiCoins are reserved when you book and transferred only after you confirm you received the service.</p></div>
+        ${flowGuideHtml()}
+        <div class="surface-card"><p class="t-body-strong">How does 1 hour = 1 PixiCoin work?</p><p class="t-sm">Every 60-minute session equals 1 PixiCoin, regardless of the category. You earn ${pc(1)} by offering a service and use ${pc(1)} to book one.</p></div>
+        <div class="surface-card"><p class="t-body-strong">When are PixiCoins transferred?</p><p class="t-sm">1 PixiCoin is reserved when you book and transferred only after you confirm you received the service.</p></div>
         <div class="surface-card"><p class="t-body-strong">Who can leave a rating?</p><p class="t-sm">Only the student receiving the service can rate the session, keeping feedback fair and safe.</p></div>
       </div>
       <form id="help-form" class="field-group" style="gap:10px;" novalidate>
@@ -971,7 +978,7 @@ function render() {
           <span class="brand-mark" aria-hidden="true">P</span>
           <span class="brand-name">PixiCoins</span>
         </div>
-        <p class="eyebrow">Campus timebank · 1 hour = 8 PixiCoins</p>
+        <p class="eyebrow">Campus timebank · 1 hour = 1 PixiCoin</p>
       </div>
       <div class="start-hero-mobile">${renderStartHeroVisual()}</div>
       <div class="field-group" style="gap:10px;">
@@ -1049,7 +1056,7 @@ function render() {
         <p class="t-sm">By creating an account, you accept the <button type="button" class="text-link" data-action="toggle-terms" aria-expanded="false" aria-controls="terms-card">terms of use</button>.</p>
         <div class="surface-card" id="terms-card" role="region" aria-label="Terms of use" hidden>
           <p class="t-sm-strong">Campus timebank terms</p>
-          <p class="t-sm">Every 1 hour of peer service equals 8 PixiCoins. Accounts are verified with @university.edu and ratings are submitted only by the student receiving the service.</p>
+          <p class="t-sm">Every 1 hour of peer service equals 1 PixiCoin. Accounts are verified with @university.edu and ratings are submitted only by the student receiving the service.</p>
         </div>
         <p class="t-sm auth-switch">Already have an account? <button type="button" class="text-link" data-go="login">Log in</button></p>
       </form>
@@ -1117,11 +1124,11 @@ function render() {
           <span class="gift-badge">${ICONS.gift} Welcome gift</span>
         </div>
         <p class="hero-card-value"><strong>${state.user.balance}</strong> PixiCoins</p>
-        <p class="hero-card-sub">Use your +${WELCOME_BONUS} welcome credits to book any service right away.</p>
+        <p class="hero-card-sub">Use your +${WELCOME_BONUS} welcome PixiCoins to book any service right away.</p>
       </div>
       <div class="field-group" style="gap:10px;">
         <h2 class="t-h2">How PixiCoins work</h2>
-        ${howRow(ICONS.clock, '1 hour = 8 PixiCoins', 'Same fair time rate across all services')}
+        ${howRow(ICONS.clock, '1 hour = 1 PixiCoin', 'Same fair time rate across all services')}
         ${howRow(ICONS.search, 'Request help anytime', 'Tutoring, design, coding, baking or carpool')}
         ${howRow(ICONS.users, 'Offer skills to earn more', 'Publish your own services in My services')}
       </div>
@@ -1288,7 +1295,7 @@ function render() {
           <div class="field-group detail-hero-group" style="gap:12px;">
             <p class="eyebrow eyebrow-accent">${escapeHtml(svc.subject)} / ${escapeHtml(svc.category)}</p>
             <h1 class="t-h1">${escapeHtml(svc.title)}</h1>
-            <div class="price-row"><span class="price">${pc(8)}</span><span class="t-sm">per session · 60 min</span></div>
+            <div class="price-row"><span class="price">${pc(1)}</span><span class="t-sm">per session · 60 min</span></div>
             <button type="button" class="provider-card" data-open-provider="${escapeHtml(svc.provider)}" aria-label="View ${escapeHtml(svc.provider)} profile">
               ${renderAvatar(svc.provider, getInitials(svc.provider), svc.avatarColor, 'avatar-xl')}
               <span class="provider-card-text">
@@ -1335,13 +1342,13 @@ function render() {
               ? `<div class="accent-card"><p class="t-sm-strong">This is your active listing</p><p class="t-sm">Other students can request your available slots.</p></div>
                  <button type="button" class="btn btn-outline" data-go="my-services">Manage in My services</button>`
               : `<h2 class="t-h2 desk-only">Your request</h2>
-                 <p class="t-sm-strong desk-only">1 hour = 8 PixiCoins</p>
+                 <p class="t-sm-strong desk-only">1 hour = 1 PixiCoin</p>
                  ${hasSlots ? `<div class="field-group desk-only" style="gap:8px;"><span class="field-label">Available time</span><div class="choice-grid" role="group" aria-label="Available time">${svc.slots
                    .map((sl, idx) => `<button type="button" class="choice-tile" data-select-slot="${idx}" aria-pressed="${state.selectedSlotIndex === idx}"><span>${escapeHtml(sl)}</span><span data-slot-check aria-hidden="true">${state.selectedSlotIndex === idx ? '✓' : ''}</span></button>`)
                    .join('')}</div></div>` : ''}
                  <dl class="req-rows desk-only">
                    <div><dt>Duration</dt><dd>60 min</dd></div>
-                   <div><dt>Cost</dt><dd>${pc(8)}</dd></div>
+                   <div><dt>Cost</dt><dd>${pc(1)}</dd></div>
                    <div><dt>Your balance</dt><dd>${pc(state.user.balance)}</dd></div>
                    <div><dt>After booking</dt><dd>${pc(state.user.balance - PIXICOINS_PER_HOUR)}</dd></div>
                  </dl>
@@ -1354,7 +1361,7 @@ function render() {
         isOwnService
           ? ''
           : `<div class="detail-mobile-bar">
-              <div class="detail-mobile-bar-meta"><span class="price">${pc(8)}</span><span class="t-sm">per session · 60 min</span></div>
+              <div class="detail-mobile-bar-meta"><span class="price">${pc(1)}</span><span class="t-sm">per session · 60 min</span></div>
               ${bookBtn('')}
             </div>`
       }
@@ -1409,7 +1416,7 @@ function render() {
         <h2 class="t-h2">Payment summary</h2>
         <div class="brand-row">
           <span class="t-body t-muted">${escapeHtml(svc.category)} · 60 minutes</span>
-          <span class="t-body-strong">${pc(8)}</span>
+          <span class="t-body-strong">${pc(1)}</span>
         </div>
         <div class="balance-strip"><span>Current balance: ${pc(state.user.balance)}</span><span>${pc(remaining)} remaining</span></div>
         <p class="note-row">${ICONS.shield}<span>Cancel free of charge up to 24 hours before your session. PixiCoins are transferred only after you confirm you received the service.</span></p>
@@ -1433,7 +1440,7 @@ function render() {
         <p class="t-sm">${escapeHtml(bk.location)}</p>
       </div>
       <div class="accent-card">
-        <p class="t-sm-strong t-accent">8 PixiCoins reserved</p>
+        <p class="t-sm-strong t-accent">1 PixiCoin reserved</p>
         <p class="t-sm">Remaining balance: ${pc(state.user.balance)}. Transferred only after you confirm you received the service.</p>
       </div>
       <div class="btn-stack">
@@ -1451,10 +1458,10 @@ function render() {
         <h1 class="t-h1">Not enough PixiCoins</h1>
         <p class="t-body t-muted">You need ${missing} more PixiCoin${missing === 1 ? '' : 's'} to book ${escapeHtml(svc.title)}.</p>
       </div>
-      <div class="balance-strip balance-strip-warn"><span>Your balance: ${pc(state.user.balance)}</span><span>Needed: ${pc(8)}</span></div>
+      <div class="balance-strip balance-strip-warn"><span>Your balance: ${pc(state.user.balance)}</span><span>Needed: ${pc(1)}</span></div>
       <div class="accent-card">
         <p class="t-sm-strong t-accent">No PixiCoins deducted</p>
-        <p class="t-sm">Your request was not sent. Save this service for later, or offer a 1-hour skill to earn 8 PixiCoins.</p>
+        <p class="t-sm">Your request was not sent. Save this service for later, or offer a 1-hour skill to earn 1 PixiCoin.</p>
       </div>
       <div class="btn-stack">
         <button type="button" class="btn btn-primary" data-go="create">Offer a service</button>
@@ -1482,7 +1489,7 @@ function render() {
               </div>
             </div>
             <span class="t-sm-strong ${bk.rated ? 't-rating' : 't-accent'}" style="white-space:nowrap;flex-shrink:0;">${
-              bk.rated ? `★ ${Math.round(bk.ratingGiven || 5)}` : isPast ? 'Needs rating' : pc(8)
+              bk.rated ? `★ ${Math.round(bk.ratingGiven || 5)}` : isPast ? 'Needs rating' : pc(1)
             }</span>
           </div>
           ${
@@ -1523,7 +1530,7 @@ function render() {
           <h3 class="rail-title">Providing (${state.providingSessions.length})</h3>
           ${
             state.providingSessions.length
-              ? state.providingSessions.map((ps) => `<div class="rail-item"><p class="t-sm-strong">${escapeHtml(ps.student)}</p><p class="t-sm">${escapeHtml(ps.detail)}</p><p class="t-sm t-accent">+${pc(8)} when completed</p></div>`).join('') + `<p class="t-sm-strong">Pending earnings: +${pc(earnings)}</p>`
+              ? state.providingSessions.map((ps) => `<div class="rail-item"><p class="t-sm-strong">${escapeHtml(ps.student)}</p><p class="t-sm">${escapeHtml(ps.detail)}</p><p class="t-sm t-accent">+${pc(1)} when completed</p></div>`).join('') + `<p class="t-sm-strong">Pending earnings: +${pc(earnings)}</p>`
               : '<p class="t-sm">Accepted requests for your services will show here.</p>'
           }
         </div>
@@ -1566,9 +1573,9 @@ function render() {
                              <h3 class="t-body-strong">${escapeHtml(ps.student)}</h3>
                              <p class="t-sm">${escapeHtml(ps.detail)}</p>
                            </div>
-                           <span class="t-sm-strong t-accent">+${pc(8)}</span>
+                           <span class="t-sm-strong t-accent">+${pc(1)}</span>
                          </div>
-                         <p class="t-sm">Accepted · You earn 8 PixiCoins when completed.</p>
+                         <p class="t-sm">Accepted · You earn 1 PixiCoin when completed.</p>
                        </div>`
                      )
                      .join('')}
@@ -1602,7 +1609,7 @@ function render() {
       <div class="chat-side">
         <div class="surface-card">
           <p class="t-body-strong">${escapeHtml(bk.title)}</p>
-          <p class="t-sm">${escapeHtml(bk.slot)} · ${escapeHtml(bk.format)} · 8 PixiCoins</p>
+          <p class="t-sm">${escapeHtml(bk.slot)} · ${escapeHtml(bk.format)} · 1 PixiCoin</p>
         </div>
         <button type="button" class="btn btn-primary desk-only" data-open-session="${bk.id}">Go to ${bk.format === 'Virtual' ? 'virtual' : 'in-person'} session</button>
       </div>
@@ -1664,7 +1671,7 @@ function render() {
              </div>`
       }
       <div class="field-group" style="gap:4px;">
-        <p class="t-body-strong">60 minutes · 8 PixiCoins reserved</p>
+        <p class="t-body-strong">60 minutes · 1 PixiCoin reserved</p>
         <p class="t-body" style="color:var(--color-text-secondary);">${
           isVirtual
             ? 'This session takes place by video call. When it ends, confirm and rate the service.'
@@ -1677,7 +1684,7 @@ function render() {
         ${
           state.confirmCancelBookingId === bk.id
             ? `<div class="surface-card" style="gap:10px;border-color:var(--color-error);">
-                 <p class="t-sm-strong" style="color:var(--color-error);">Cancel this booking and refund 8 PixiCoins?</p>
+                 <p class="t-sm-strong" style="color:var(--color-error);">Cancel this booking and refund 1 PixiCoin?</p>
                  <div class="choice-grid">
                    <button type="button" class="btn btn-outline btn-compact" data-abort-cancel-booking="true">Keep booking</button>
                    <button type="button" class="btn btn-primary btn-compact" style="background:var(--color-error);" data-confirm-cancel-booking="${bk.id}">Yes, cancel</button>
@@ -1703,7 +1710,7 @@ function render() {
           <div>
             <p class="t-body-strong">${escapeHtml(bk.title)}</p>
             <p class="t-sm">Offered by ${escapeHtml(bk.provider)} · ${escapeHtml(bk.format)}</p>
-            <p class="t-sm">${escapeHtml(bk.slot)} · 60 min · 8 PixiCoins</p>
+            <p class="t-sm">${escapeHtml(bk.slot)} · 60 min · 1 PixiCoin</p>
           </div>
         </div>
       </div>
@@ -1747,7 +1754,7 @@ function render() {
       </div>
       <div class="surface-card" style="gap:6px;">
         <p class="t-body-strong">Your rating was submitted</p>
-        <p class="t-sm">8 PixiCoins have been transferred to ${escapeHtml(bk.provider)} for ${escapeHtml(bk.title)}.</p>
+        <p class="t-sm">1 PixiCoin has been transferred to ${escapeHtml(bk.provider)} for ${escapeHtml(bk.title)}.</p>
         ${bk.ratingComment ? `<p class="t-sm" style="font-style:italic;">“${escapeHtml(bk.ratingComment)}”</p>` : ''}
       </div>
       <div class="btn-stack">
@@ -1772,7 +1779,7 @@ function render() {
             .map(([v, n]) => `<button type="button" class="desk-option" data-ms-filter="${v}" aria-pressed="${state.myServicesFilter === v}"><span>${v}</span><span class="desk-count">${n}</span></button>`)
             .join('')}
         </div>
-        <p class="t-sm">1 hour = 8 PixiCoins per session you give.</p>
+        <p class="t-sm">1 hour = 1 PixiCoin per session you give.</p>
       </section>
       <aside class="desk-rail" aria-label="Requests">
         <div class="rail-card">
@@ -1792,14 +1799,14 @@ function render() {
       <div class="brand-row mobile-greeting">
         <div>
           <h1 class="t-h1">My services</h1>
-          <p class="t-sm">Share a skill · 1 hour = 8 PixiCoins</p>
+          <p class="t-sm">Share a skill · 1 hour = 1 PixiCoin</p>
         </div>
         <button type="button" class="btn btn-primary btn-compact" data-action="new-service" style="width:auto;">+ New</button>
       </div>
       <button type="button" class="list-row list-row-accent mobile-foryou" data-go="requests">
         <div>
           <p class="t-body-strong t-accent">Incoming requests (${pendingCount} pending)</p>
-          <p class="t-sm">Accept requests and earn 8 PixiCoins per hour</p>
+          <p class="t-sm">Accept requests and earn 1 PixiCoin per hour</p>
         </div>
         <span class="t-body-strong t-accent" aria-hidden="true">›</span>
       </button>
@@ -1821,7 +1828,7 @@ function render() {
                       <span class="t-sm-strong ${ms.status === 'Active' ? 't-accent' : ''}">${escapeHtml(ms.status)}</span>
                     </div>
                     <p class="t-sm">${escapeHtml(ms.format)} · ${escapeHtml(ms.slot)}</p>
-                    <p class="t-sm">8 PixiCoins · 60 min</p>
+                    <p class="t-sm">1 PixiCoin · 60 min</p>
                     <div class="my-service-actions">
                       <button type="button" class="btn btn-outline btn-compact" data-edit-my-service="${ms.id}">Edit</button>
                       <button type="button" class="btn btn-outline btn-compact" data-toggle-my-service="${ms.id}">${ms.status === 'Active' ? 'Pause' : 'Resume'}</button>
@@ -1863,7 +1870,7 @@ function render() {
     html = `
       ${renderTopHeader(isEditing ? 'Edit service' : 'Create a service', 'my-services')}
       <div class="brand-row">
-        <p class="t-sm-strong t-accent">You offer · 1 hour = 8 PixiCoins</p>
+        <p class="t-sm-strong t-accent">You offer · 1 hour = 1 PixiCoin</p>
         <span class="t-sm-strong">Step ${step} of 2</span>
       </div>
       <form id="create-form" class="field-group" style="gap:14px;" novalidate>
@@ -1972,7 +1979,7 @@ function render() {
               ? `${escapeHtml(state.createForm.days.join(', '))} · ${escapeHtml(state.createForm.slots.join(', '))}`
               : 'Select at least 1 day and 1 time slot'
           }</span>
-          <span class="t-sm-strong t-accent">60 min · 8 PixiCoins</span>
+          <span class="t-sm-strong t-accent">60 min · 1 PixiCoin</span>
         </div>
         <div class="btn-stack">
           <button type="submit" class="btn btn-primary" id="publish-btn" ${
@@ -1990,7 +1997,7 @@ function render() {
               <p class="eyebrow eyebrow-accent">${escapeHtml(state.createForm.category === 'Other' && state.createForm.customCategory ? state.createForm.customCategory : state.createForm.category || 'Category')} · ${escapeHtml(state.createForm.format || 'Virtual')}</p>
               <h3 class="t-body-strong" data-live-title>${escapeHtml(state.createForm.title || 'Your service title')}</h3>
               <p class="t-sm" data-live-desc>${escapeHtml(state.createForm.description || 'Your description appears here.')}</p>
-              <div class="provider-row">${renderAvatar(state.user.name, getInitials(state.user.name), 'var(--color-primary)')}<span class="t-sm-strong">${escapeHtml(state.user.name)}</span><span class="price" style="margin-left:auto;">${pc(8)}</span></div>
+              <div class="provider-row">${renderAvatar(state.user.name, getInitials(state.user.name), 'var(--color-primary)')}<span class="t-sm-strong">${escapeHtml(state.user.name)}</span><span class="price" style="margin-left:auto;">${pc(1)}</span></div>
             </div>
           </div>
           <p class="t-sm">This is how the community will see your service. Review it before publishing.</p>
@@ -2017,7 +2024,7 @@ function render() {
               <h3 class="t-body-strong" style="margin-top:2px;">${escapeHtml(f.title || 'Untitled service')}</h3>
             </div>
             <div class="service-meta-right">
-              <p class="t-body-strong">${pc(8)}</p>
+              <p class="t-body-strong">${pc(1)}</p>
               <p class="t-sm">60 min</p>
             </div>
           </div>
@@ -2040,11 +2047,11 @@ function render() {
     html = `
       <div style="padding-top:24px;" class="field-group">
         <h1 class="t-h1">Service published</h1>
-        <p class="t-body" style="color:var(--color-text-secondary);">Your service is now live on campus. Students can book it for 8 PixiCoins per hour.</p>
+        <p class="t-body" style="color:var(--color-text-secondary);">Your service is now live on campus. Students can book it for 1 PixiCoin per hour.</p>
       </div>
       <div class="surface-card">
         <p class="t-body-strong">${escapeHtml(state.createForm.title)}</p>
-        <p class="t-sm">${escapeHtml(state.createForm.format)} · 8 PixiCoins / hour</p>
+        <p class="t-sm">${escapeHtml(state.createForm.format)} · 1 PixiCoin / hour</p>
       </div>
       <div class="btn-stack">
         <button type="button" class="btn btn-primary" data-go="requests">View incoming requests</button>
@@ -2085,7 +2092,7 @@ function render() {
     html = `
       <div style="padding-top:24px;" class="field-group">
         <h1 class="t-h1">Request accepted</h1>
-        <p class="t-body" style="color:var(--color-text-secondary);">Your session is scheduled. You will earn 8 PixiCoins when it completes.</p>
+        <p class="t-body" style="color:var(--color-text-secondary);">Your session is scheduled. You will earn 1 PixiCoin when it completes.</p>
       </div>
       <div class="surface-card">
         <p class="t-body-strong">You receive the ratings</p>
@@ -2152,13 +2159,14 @@ function render() {
         <p class="t-sm">Answers for campus timebank exchanges.</p>
       </div>
       <div class="field-group" style="gap:10px;">
+        ${flowGuideHtml()}
         <div class="surface-card">
-          <p class="t-body-strong">How does 1 hour = 8 PixiCoins work?</p>
-          <p class="t-sm">Every 60-minute session equals 8 PixiCoins, regardless of the category. You earn ${pc(8)} by offering a service and use ${pc(8)} to book one.</p>
+          <p class="t-body-strong">How does 1 hour = 1 PixiCoin work?</p>
+          <p class="t-sm">Every 60-minute session equals 1 PixiCoin, regardless of the category. You earn ${pc(1)} by offering a service and use ${pc(1)} to book one.</p>
         </div>
         <div class="surface-card">
           <p class="t-body-strong">When are PixiCoins transferred?</p>
-          <p class="t-sm">8 PixiCoins are reserved when you book and transferred only after you confirm you received the service.</p>
+          <p class="t-sm">1 PixiCoin is reserved when you book and transferred only after you confirm you received the service.</p>
         </div>
         <div class="surface-card">
           <p class="t-body-strong">Who can leave a rating?</p>
@@ -2226,17 +2234,17 @@ function render() {
       ...state.bookings.map((bk) => ({
         label: `${bk.status === 'Confirmed' ? 'Reserved' : 'Completed'} · ${bk.title}`,
         meta: `${bk.provider} · ${bk.slot}`,
-        amount: '-8 PC',
+        amount: '-1 PC',
       })),
       {
         label: 'Earned · Peer tutoring sessions (4)',
         meta: 'Completed campus services offered by you',
-        amount: '+32 PC',
+        amount: '+4 PC',
       },
       {
         label: 'Welcome bonus',
         meta: 'Verified @university.edu account',
-        amount: '+16 PC',
+        amount: '+2 PC',
       },
     ];
     html = `
@@ -2245,7 +2253,7 @@ function render() {
         <div>
           <p class="balance-hero-sub">Available balance</p>
           <p class="balance-hero-title">${state.user.balance} PixiCoin${state.user.balance === 1 ? '' : 's'}</p>
-          <p class="balance-hero-sub">1 hour of service = 8 PixiCoins</p>
+          <p class="balance-hero-sub">1 hour of service = 1 PixiCoin</p>
         </div>
         <span class="balance-hero-coin" aria-hidden="true">${COIN_ICON}</span>
       </div>
@@ -2393,12 +2401,7 @@ function render() {
       </div>
     `;
   } else if (s === 'rewards') {
-    const perks = [
-      { title: 'Campus café', cost: 15, desc: 'Snack voucher' },
-      { title: 'Cinema pass', cost: 22, desc: 'Single ticket' },
-      { title: 'Music perk', cost: 30, desc: '1-month pass' },
-      { title: 'Study tools', cost: 40, desc: 'Digital benefit' },
-    ];
+    const perks = REWARD_PERKS;
     html = `
       ${renderTopHeader('Rewards', 'profile')}
       <div class="balance-hero">
@@ -2875,7 +2878,7 @@ function bindScreenEvents() {
       state.bookingSlotExpanded = false;
       state.bookingFormat = null;
       state.selectedBookingId = newId;
-      showToast('Booking confirmed · 8 PixiCoins reserved');
+      showToast('Booking confirmed · 1 PixiCoin reserved');
       navigate('booking-confirmed');
     });
   }
@@ -2900,7 +2903,7 @@ function bindScreenEvents() {
       state.bookings = state.bookings.filter((b) => b.id !== id);
       state.user.balance += PIXICOINS_PER_HOUR;
       state.confirmCancelBookingId = null;
-      showToast('Booking cancelled · 8 PixiCoins refunded');
+      showToast('Booking cancelled · 1 PixiCoin refunded');
       navigate('activity', { replace: true });
     });
   });
